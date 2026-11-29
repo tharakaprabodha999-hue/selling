@@ -5,7 +5,40 @@
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
 <title>OLIVER MODZ</title>
 
-<style>/* === OLIVER MODZ ANIMATIONS === */
+<style>/* === CYBER HACKER STYLE === */
+body{ background:#000 !important; font-family:'Courier New', monospace !important; }
+body::before{
+  content:""; position:fixed; inset:0; z-index:9999; pointer-events:none;
+  background: repeating-linear-gradient(0deg, rgba(0,0,0,0.25) 0px, rgba(0,0,0,0.25) 1px, transparent 1px, transparent 3px);
+}
+.big, .big-title{
+  color:#00ff41 !important; text-shadow:0 0 10px #00ff41, 0 0 25px #00ff41, 0 0 40px #00ff41 !important;
+  -webkit-text-fill-color:#00ff41 !important;
+  animation: glitch 1.5s infinite !important;
+}
+@keyframes glitch{
+  0%,100%{text-shadow:0 0 10px #00ff41}
+  20%{text-shadow:2px 0 #ff004c, -2px 0 #00e5ff}
+  40%{text-shadow:-2px 0 #ff004c, 2px 0 #00e5ff}
+  60%{text-shadow:0 0 20px #00ff41}
+}
+.glass, .card, .stat{
+  background:rgba(0,255,65,0.05) !important;
+  border:1px solid #00ff41 !important;
+  box-shadow:0 0 15px #00ff4133, inset 0 0 20px #00ff4111 !important;
+}
+.btn, .btn-neon{
+  background:#00ff41 !important; color:#000 !important;
+  box-shadow:0 0 20px #00ff41 !important; font-weight:900 !important;
+  border:1px solid #00ff41 !important;
+}
+.btn:hover{ background:#000 !important; color:#00ff41 !important; box-shadow:0 0 30px #00ff41 !important; }
+input, select, textarea{ border:1px solid #00ff41 !important; color:#00ff41 !important; background:#001100 !important; }
+input::placeholder{ color:#00ff4188 !important; }
+.price, b, h2, h3{ color:#00ff41 !important; }
+.tag, .badge{ background:#00ff41 !important; color:#000 !important; }
+.bnav, .bottom-nav{ background:#000 !important; border-top:1px solid #00ff41 !important; }
+.bnav button.active{ color:#00ff41 !important; text-shadow:0 0 10px #00ff41; } /* === OLIVER MODZ ANIMATIONS === */
 @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-10px)} }
 @keyframes glowPulse { 0%,100%{box-shadow:0 0 15px #a855f7} 50%{box-shadow:0 0 35px #00e5ff, 0 0 50px #a855f7} }
 @keyframes slideUp { from{opacity:0; transform:translateY(30px)} to{opacity:1; transform:translateY(0)} }
@@ -106,12 +139,43 @@ button:disabled{opacity:.4;cursor:not-allowed}
 }
 </style>
 </head>
-
+<canvas id="matrix" style="position:fixed;top:0;left:0;z-index:-1;opacity:0.35"></canvas>
+<script>
+const c=document.getElementById('matrix'); const ctx=c.getContext('2d');
+c.width=window.innerWidth; c.height=window.innerHeight;
+const chars="01ABCDEFHACKEROLIVER<>#$%&@"; const drops=[];
+for(let i=0;i<150;i++) drops[i]=Math.random()*-100;
+function draw(){
+  ctx.fillStyle="rgba(0,0,0,0.08)"; ctx.fillRect(0,0,c.width,c.height);
+  ctx.fillStyle="#00ff41"; ctx.font="14px monospace";
+  for(let i=0;i<drops.length;i++){
+    let t=chars[Math.floor(Math.random()*chars.length)];
+    ctx.fillText(t, i*20, drops[i]*20);
+    if(drops[i]*20>c.height && Math.random()>0.975) drops[i]=0;
+    drops[i]++;
+  }
+}
+setInterval(draw, 50);
+</script> 
 <body>
 <div class="bg"></div>
 
 <header>
   <h1>OLIVER MODZ</h1>
+  <p style="color:#00ff41; text-align:center; font-family:monospace; text-shadow:0 0 10px #00ff41;">
+> <span id="typeText"></span><span style="animation:blink 1s infinite">_</span>
+</p>
+<style>@keyframes blink{50%{opacity:0}}</style>
+<script>
+const texts=["WELCOME TO OLIVER MODZ...","ACCESS GRANTED...","SYSTEM ONLINE...","BEST PANEL KEYS IN SRI LANKA..."];
+let ti=0, ci=0; setInterval(()=>{
+  let el=document.getElementById('typeText');
+  if(!el) return;
+  ci++;
+  el.innerText=texts[ti].slice(0,ci);
+  if(ci>texts[ti].length){ ti=(ti+1)%texts.length; ci=0; }
+}, 80);
+</script>
   <p>SRI LANKA BEST PANEL KEY RESELLER</p>
 </header>
 
