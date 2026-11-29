@@ -5,7 +5,25 @@
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
 <title>OLIVER MODZ</title>
 
-<style>
+<style>/* === OLIVER MODZ ANIMATIONS === */
+@keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-10px)} }
+@keyframes glowPulse { 0%,100%{box-shadow:0 0 15px #a855f7} 50%{box-shadow:0 0 35px #00e5ff, 0 0 50px #a855f7} }
+@keyframes slideUp { from{opacity:0; transform:translateY(30px)} to{opacity:1; transform:translateY(0)} }
+@keyframes popIn { from{transform:scale(0.8); opacity:0} to{transform:scale(1); opacity:1} }
+@keyframes shine { from{background-position:0% 50%} to{background-position:100% 50%} }
+
+.big-title, .big {
+  animation: float 3s ease-in-out infinite;
+  background-size: 200% 200% !important;
+  animation: float 3s ease-in-out infinite, shine 3s linear infinite;
+}
+.glass { animation: slideUp 0.6s ease both; }
+.card { animation: popIn 0.5s ease both; transition:0.3s !important; }
+.card:hover { transform: scale(1.05) translateY(-5px) !important; box-shadow: 0 0 30px #a855f7 !important; }
+.btn-neon, .btn { animation: glowPulse 2s infinite; }
+.btn-neon:hover, .btn:hover { transform: scale(1.03); }
+.stat { animation: slideUp 0.5s ease both; }
+.bottom-nav button.active, .bnav button.active { animation: glowPulse 1.5s infinite; }
 *{box-sizing:border-box;margin:0;padding:0}
 body{
   background:#080810;color:white;font-family:Arial,sans-serif;
