@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+ <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
@@ -15,7 +15,7 @@
 
     /* ================= BODY ================= */
     body {
-      background: #000;
+      background: #0a0000;
       color: #00ff41;
       font-family: 'Courier New', monospace;
       min-height: 100vh;
@@ -24,27 +24,35 @@
       position: relative;
     }
 
-    /* ================= MATRIX RAIN ================= */
-    #matrix {
+    /* ================= FREE FIRE GAMING BACKGROUND ================= */
+    #fireCanvas {
       position: fixed;
       inset: 0;
       z-index: 0;
       pointer-events: none;
-      opacity: 0.9;
     }
 
-    /* ================= HACKER BACKGROUND ================= */
-    .hacker-bg {
+    .ff-bg {
       position: fixed;
       inset: 0;
       z-index: 0;
       pointer-events: none;
       background:
-        radial-gradient(circle at 50% 0%, rgba(0,255,65,0.22), transparent 50%),
-        radial-gradient(circle at 50% 100%, rgba(0,255,65,0.15), transparent 50%),
-        linear-gradient(rgba(0,255,65,0.07) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(0,255,65,0.07) 1px, transparent 1px);
-      background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px;
+        radial-gradient(circle at 20% 20%, rgba(255, 90, 0, 0.25), transparent 45%),
+        radial-gradient(circle at 85% 15%, rgba(255, 180, 0, 0.20), transparent 40%),
+        radial-gradient(circle at 50% 100%, rgba(255, 30, 0, 0.28), transparent 55%),
+        linear-gradient(to bottom, #120000, #000000);
+    }
+
+    .ff-grid {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        linear-gradient(rgba(255, 120, 0, 0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 120, 0, 0.06) 1px, transparent 1px);
+      background-size: 45px 45px;
     }
 
     .vignette {
@@ -55,14 +63,14 @@
       background: radial-gradient(ellipse at center, transparent 35%, rgba(0,0,0,0.75) 100%);
     }
 
-    /* ================= CYBER LINES ================= */
-    .cyber-line {
+    /* Free Fire වගේ Fire Line එකක් */
+    .fire-line {
       position: fixed;
       left: -100%;
       height: 3px;
       width: 100%;
-      background: linear-gradient(90deg, transparent, #00ff41, #fff, #00ff41, transparent);
-      box-shadow: 0 0 25px #00ff41, 0 0 50px #00ff41;
+      background: linear-gradient(90deg, transparent, #ff6a00, #ffcc00, #ff2200, transparent);
+      box-shadow: 0 0 25px #ff6a00, 0 0 50px #ff2200;
       z-index: 2;
       pointer-events: none;
       animation: lineRun 3s linear infinite;
@@ -77,23 +85,6 @@
       100% { left: 100%; }
     }
 
-    /* ================= SCAN LINE ================= */
-    .scan {
-      position: fixed;
-      left: 0;
-      right: 0;
-      height: 140px;
-      background: linear-gradient(to bottom, transparent, rgba(0,255,65,0.18), transparent);
-      z-index: 2;
-      pointer-events: none;
-      animation: scanMove 4s linear infinite;
-    }
-
-    @keyframes scanMove {
-      0%   { top: -20%; }
-      100% { top: 110%; }
-    }
-
     /* ================= HEADER ================= */
     header {
       text-align: center;
@@ -102,61 +93,71 @@
       z-index: 3;
     }
 
-    /* ================= OLIVER MODZ LOGO =================
-       අකුරු එකින් එක උඩින් වැටිලා දිලිසිලා ආයෙ වැටෙනවා */
+    /* ================= OLIVER MODZ ================= */
     .logo-box {
-      display: inline-block;
-      padding: 10px 5px;
+      display: block;
+      width: 100%;
+      max-width: 560px;
+      padding: 14px 0;
       margin: 10px auto;
       background: transparent;
     }
 
     .oliver-logo {
-      font-size: 2.8rem;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: nowrap;
+      white-space: nowrap;
+      width: 100%;
+      font-size: clamp(2rem, 9.5vw, 3.6rem);
       font-weight: 900;
       letter-spacing: 2px;
       line-height: 1;
       text-transform: uppercase;
+      color: #00ff41;
+      -webkit-text-stroke: 1.2px #00ff41;
+      text-shadow: 0 0 10px #00ff41, 0 0 20px #00ff41, 0 0 35px #00ff41;
+      animation: greenPulse 1.6s ease-in-out infinite;
     }
 
     .oliver-logo span {
       display: inline-block;
-      opacity: 0;
-      color: #00ff41;
-      text-shadow: 0 0 10px #00ff41, 0 0 25px #00ff41, 0 0 50px #00ff41;
-      animation: letterLoop 4s ease-in-out infinite;
-      animation-delay: var(--d);
+      flex-shrink: 0;
     }
 
     .oliver-logo span.space {
-      width: 14px;
-      animation: none;
+      width: 4vw;
+      max-width: 20px;
+      min-width: 10px;
     }
 
-    @keyframes letterLoop {
-      0%   { transform: translateY(-160px) scale(0.8); opacity: 0; }
-      12%  { transform: translateY(0) scale(1); opacity: 1; text-shadow: 0 0 20px #fff, 0 0 40px #00ff41, 0 0 60px #00ff41; }
-      25%  { transform: translateY(0); opacity: 1; text-shadow: 0 0 30px #fff, 0 0 60px #00ff41, 0 0 90px #00ff41; }
-      40%  { transform: translateY(0); opacity: 1; text-shadow: 0 0 10px #00ff41, 0 0 25px #00ff41; }
-      70%  { transform: translateY(0); opacity: 1; }
-      85%  { transform: translateY(0); opacity: 0.4; }
-      100% { transform: translateY(20px); opacity: 0; }
+    @keyframes greenPulse {
+      0%, 100% {
+        text-shadow: 0 0 8px #00ff41, 0 0 15px #00ff41, 0 0 25px #00ff41;
+        transform: scale(1);
+      }
+      50% {
+        text-shadow: 0 0 20px #00ff41, 0 0 45px #00ff41, 0 0 70px #00ff41, 0 0 90px #00ff41;
+        transform: scale(1.02);
+      }
     }
 
-    /* ================= WELCOME TYPING ================= */
+    /* ================= WELCOME TYPING - සුදු ================= */
     .welcome-type {
       min-height: 28px;
       text-align: center;
-      font-size: 1.1rem;
+      font-size: 1.15rem;
       font-weight: 900;
-      color: #00ff41 !important;
-      text-shadow: 0 0 12px #00ff41 !important;
+      color: #ffffff !important;
+      text-shadow: 0 0 12px #ffffff, 0 0 25px rgba(255,255,255,0.7) !important;
     }
 
     .welcome-type::after {
       content: "|";
       animation: blink 0.8s infinite;
       margin-left: 2px;
+      color: #fff;
     }
 
     @keyframes blink {
@@ -192,11 +193,11 @@
 
     /* ================= GENERAL ================= */
     header p {
-      color: #00ff41;
+      color: #ffcc00;
       font-size: 12px;
       letter-spacing: 2px;
       margin-top: 8px;
-      text-shadow: 0 0 10px #00ff41;
+      text-shadow: 0 0 10px #ff6a00;
     }
 
     .page {
@@ -207,18 +208,23 @@
     }
 
     .panel {
-      background: rgba(0,10,0,0.82) !important;
+      background: rgba(10,0,0,0.82) !important;
       backdrop-filter: blur(6px);
-      border: 1px solid #00ff41 !important;
+      border: 1px solid #ff6a00 !important;
       border-radius: 8px !important;
       padding: 18px;
       margin-bottom: 18px;
-      box-shadow: 0 0 25px rgba(0,255,65,0.35), inset 0 0 25px rgba(0,255,65,0.12) !important;
+      box-shadow: 0 0 25px rgba(255,106,0,0.35), inset 0 0 25px rgba(255,106,0,0.12) !important;
     }
 
     h1, h2, h3, p, b, span, label {
       color: #00ff41 !important;
       text-shadow: 0 0 8px rgba(0,255,65,0.6) !important;
+    }
+
+    .welcome-type {
+      color: #ffffff !important;
+      text-shadow: 0 0 12px #fff, 0 0 25px rgba(255,255,255,0.7) !important;
     }
 
     h2, h3 { margin-bottom: 12px; }
@@ -227,14 +233,14 @@
       width: 100%;
       padding: 13px;
       margin: 10px 0;
-      border: 1px solid #00ff41;
+      border: 1px solid #ff6a00;
       border-radius: 8px;
       background: #000;
-      color: #00ff41;
+      color: #fff;
       text-shadow: none !important;
     }
 
-    input::placeholder { color: rgba(0,255,65,0.6); }
+    input::placeholder { color: rgba(255,255,255,0.6); }
 
     textarea { min-height: 80px; }
     input[type=checkbox] { width: auto; }
@@ -243,21 +249,21 @@
     button {
       padding: 12px;
       border-radius: 8px;
-      border: 1px solid #00ff41;
+      border: 1px solid #ff6a00;
       color: #000;
-      background: #00ff41;
+      background: linear-gradient(180deg, #ffcc00, #ff6a00);
       cursor: pointer;
       margin: 4px;
       font-weight: 900;
-      box-shadow: 0 0 15px #00ff41;
+      box-shadow: 0 0 15px #ff6a00;
     }
 
-    button:hover { background: #000; color: #00ff41; }
+    button:hover { background: #000; color: #ffcc00; }
     button:disabled { opacity: .4; cursor: not-allowed; }
 
     .main {
       width: 100%;
-      background: #00ff41 !important;
+      background: linear-gradient(180deg, #ffcc00, #ff6a00) !important;
       color: #000 !important;
       border: none;
       font-weight: 900;
@@ -268,8 +274,8 @@
     .stat {
       flex: 1 1 150px;
       text-align: center;
-      background: rgba(0,15,0,0.85);
-      border: 1px solid #00ff41;
+      background: rgba(20,5,0,0.85);
+      border: 1px solid #ff6a00;
       border-radius: 8px;
       padding: 10px;
     }
@@ -287,18 +293,18 @@
       max-height: 230px;
       object-fit: cover;
       border-radius: 10px;
-      border: 1px solid #00ff41;
+      border: 1px solid #ff6a00;
     }
 
     .product {
-      background: rgba(0,15,0,0.85);
-      border: 1px solid #00ff41;
+      background: rgba(20,5,0,0.85);
+      border: 1px solid #ff6a00;
       border-radius: 8px;
       padding: 10px;
     }
 
     .price {
-      color: #00ff41;
+      color: #ffcc00;
       font-size: 20px;
       font-weight: bold;
       margin: 10px 0;
@@ -308,7 +314,7 @@
       position: sticky;
       bottom: 8px;
       background: #000;
-      border: 1px solid #00ff41;
+      border: 1px solid #ff6a00;
       border-radius: 12px;
       display: flex;
       justify-content: space-around;
@@ -329,12 +335,12 @@
     .modal .panel { max-width: 500px; margin: 35px auto; }
 
     .card {
-      border: 1px solid #00ff41;
+      border: 1px solid #ff6a00;
       padding: 14px;
       margin: 12px 0;
       border-radius: 8px;
       overflow-wrap: anywhere;
-      background: rgba(0,15,0,0.8);
+      background: rgba(20,5,0,0.8);
     }
 
     #toast {
@@ -342,7 +348,7 @@
       bottom: 80px;
       left: 50%;
       transform: translateX(-50%);
-      background: #00ff41;
+      background: #ffcc00;
       color: #000;
       padding: 12px 20px;
       border-radius: 10px;
@@ -355,8 +361,8 @@
 
     @media (max-width: 600px) {
       body { padding: 10px; }
-      .oliver-logo { font-size: 1.9rem !important; }
       .bottom button { padding: 9px 3px; font-size: 10px; }
+      .oliver-logo { font-size: 8.5vw; letter-spacing: 1px; -webkit-text-stroke: 0.8px #00ff41; }
     }
 
     #auth { margin-top: 25px !important; }
@@ -366,39 +372,39 @@
 
 <body>
 
-  <!-- ===== BACKGROUND LAYERS ===== -->
-  <canvas id="matrix"></canvas>
-  <div class="hacker-bg"></div>
+  <!-- ===== FREE FIRE BACKGROUND - Hacker නෑ ===== -->
+  <canvas id="fireCanvas"></canvas>
+  <div class="ff-bg"></div>
+  <div class="ff-grid"></div>
   <div class="vignette"></div>
-  <div class="cyber-line line1"></div>
-  <div class="cyber-line line2"></div>
-  <div class="cyber-line line3"></div>
-  <div class="scan"></div>
+  <div class="fire-line line1"></div>
+  <div class="fire-line line2"></div>
+  <div class="fire-line line3"></div>
 
   <!-- ===== HEADER ===== -->
   <header>
 
     <div class="logo-box">
       <h1 class="oliver-logo">
-        <span style="--d:0s">O</span>
-        <span style="--d:0.12s">L</span>
-        <span style="--d:0.24s">I</span>
-        <span style="--d:0.36s">V</span>
-        <span style="--d:0.48s">E</span>
-        <span style="--d:0.6s">R</span>
+        <span>O</span>
+        <span>L</span>
+        <span>I</span>
+        <span>V</span>
+        <span>E</span>
+        <span>R</span>
         <span class="space"></span>
-        <span style="--d:0.72s">M</span>
-        <span style="--d:0.84s">O</span>
-        <span style="--d:0.96s">D</span>
-        <span style="--d:1.08s">Z</span>
+        <span>M</span>
+        <span>O</span>
+        <span>D</span>
+        <span>Z</span>
       </h1>
     </div>
 
     <p>> <span id="typeText"></span><span style="animation:blink 1s infinite">_</span></p>
 
-    <p>SRI LANKA BEST PANEL KEY RESELLER</p>
+    <p>🔥 SRI LANKA BEST PANEL KEY RESELLER 🔥</p>
 
-    <img src="my.jpg" style="width:100%; max-width:500px; border-radius:15px; border:2px solid #00ff41; box-shadow:0 0 25px #00ff41; margin-top:10px; display:block; margin-left:auto; margin-right:auto;">
+    <img src="my.jpg" style="width:100%; max-width:500px; border-radius:15px; border:2px solid #ff6a00; box-shadow:0 0 25px #ff6a00; margin-top:10px; display:block; margin-left:auto; margin-right:auto;">
 
     <!-- RED NOTICE -->
     <div class="red-notice">
@@ -538,7 +544,7 @@
   <!-- ===== SCRIPTS ===== -->
   <script>
     /* ---------- HEADER TYPING ---------- */
-    const texts = ["WELCOME TO OLIVER MODZ...", "ACCESS GRANTED...", "SYSTEM ONLINE...", "BEST PANEL KEYS IN SRI LANKA..."];
+    const texts = ["WELCOME TO OLIVER MODZ...", "BOOYAH!...", "FREE FIRE READY...", "BEST PANEL KEYS IN SRI LANKA..."];
     let ti = 0, ci = 0;
     setInterval(() => {
       let el = document.getElementById('typeText');
@@ -548,38 +554,49 @@
       if (ci > texts[ti].length) { ti = (ti + 1) % texts.length; ci = 0; }
     }, 80);
 
-    /* ---------- MATRIX RAIN ---------- */
-    const c = document.getElementById('matrix');
+    /* ---------- FREE FIRE - FIRE EMBERS / GUN SPARKS ---------- */
+    const c = document.getElementById('fireCanvas');
     const ctx = c.getContext('2d');
-
-    function resize() {
-      c.width = innerWidth;
-      c.height = innerHeight;
-    }
+    function resize() { c.width = innerWidth; c.height = innerHeight; }
     resize();
     addEventListener('resize', resize);
 
-    const chars = '01<>/#$%&@*+=OLIVERMODZ01';
-    const fs = 18;
-    let cols = Math.floor(innerWidth / fs);
-    let drops = Array(cols).fill(0);
-
-    function draw() {
-      ctx.fillStyle = 'rgba(0,0,0,0.12)';
-      ctx.fillRect(0, 0, c.width, c.height);
-      ctx.font = 'bold ' + fs + 'px monospace';
-      for (let i = 0; i < drops.length; i++) {
-        const t = chars[Math.floor(Math.random() * chars.length)];
-        ctx.fillStyle = Math.random() > 0.9 ? '#ffffff' : '#00ff41';
-        ctx.shadowColor = '#00ff41';
-        ctx.shadowBlur = 12;
-        ctx.fillText(t, i * fs, drops[i] * fs);
-        ctx.shadowBlur = 0;
-        if (drops[i] * fs > c.height && Math.random() > 0.97) drops[i] = 0;
-        drops[i]++;
-      }
+    let particles = [];
+    for (let i = 0; i < 90; i++) {
+      particles.push({
+        x: Math.random() * innerWidth,
+        y: Math.random() * innerHeight,
+        r: Math.random() * 3 + 1,
+        vy: -(Math.random() * 1.8 + 0.4),
+        vx: (Math.random() - 0.5) * 0.8,
+        life: Math.random()
+      });
     }
-    setInterval(draw, 45);
+
+    function drawFire() {
+      ctx.clearRect(0, 0, c.width, c.height);
+      particles.forEach(p => {
+        p.y += p.vy;
+        p.x += p.vx + Math.sin(p.y * 0.02) * 0.5;
+        p.life -= 0.003;
+        if (p.y < -10 || p.life <= 0) {
+          p.y = c.height + 10;
+          p.x = Math.random() * c.width;
+          p.life = 1;
+          p.r = Math.random() * 3 + 1;
+        }
+        let grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 4);
+        grad.addColorStop(0, 'rgba(255,220,0,0.9)');
+        grad.addColorStop(0.4, 'rgba(255,106,0,0.7)');
+        grad.addColorStop(1, 'rgba(255,30,0,0)');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r * 4, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      requestAnimationFrame(drawFire);
+    }
+    drawFire();
   </script>
 
   <script>
