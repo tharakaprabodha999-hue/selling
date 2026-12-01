@@ -1,988 +1,300 @@
- <!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>OLIVER MODZ</title>
-
-  <style>
-    /* ================= RESET ================= */
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    /* ================= BODY ================= */
-    body {
-      background: #0a0000;
-      color: #00ff41;
-      font-family: 'Courier New', monospace;
-      min-height: 100vh;
-      padding: 15px;
-      overflow-x: hidden;
-      position: relative;
-    }
-
-    /* ================= FREE FIRE GAMING BACKGROUND ================= */
-    #fireCanvas {
-      position: fixed;
-      inset: 0;
-      z-index: 0;
-      pointer-events: none;
-    }
-
-    .ff-bg {
-      position: fixed;
-      inset: 0;
-      z-index: 0;
-      pointer-events: none;
-      background:
-        radial-gradient(circle at 20% 20%, rgba(255, 90, 0, 0.25), transparent 45%),
-        radial-gradient(circle at 85% 15%, rgba(255, 180, 0, 0.20), transparent 40%),
-        radial-gradient(circle at 50% 100%, rgba(255, 30, 0, 0.28), transparent 55%),
-        linear-gradient(to bottom, #120000, #000000);
-    }
-
-    .ff-grid {
-      position: fixed;
-      inset: 0;
-      z-index: 0;
-      pointer-events: none;
-      background:
-        linear-gradient(rgba(255, 120, 0, 0.06) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255, 120, 0, 0.06) 1px, transparent 1px);
-      background-size: 45px 45px;
-    }
-
-    .vignette {
-      position: fixed;
-      inset: 0;
-      z-index: 1;
-      pointer-events: none;
-      background: radial-gradient(ellipse at center, transparent 35%, rgba(0,0,0,0.75) 100%);
-    }
-
-    /* Free Fire වගේ Fire Line එකක් */
-    .fire-line {
-      position: fixed;
-      left: -100%;
-      height: 3px;
-      width: 100%;
-      background: linear-gradient(90deg, transparent, #ff6a00, #ffcc00, #ff2200, transparent);
-      box-shadow: 0 0 25px #ff6a00, 0 0 50px #ff2200;
-      z-index: 2;
-      pointer-events: none;
-      animation: lineRun 3s linear infinite;
-    }
-
-    .line1 { top: 18%; }
-    .line2 { top: 52%; animation-delay: 1s; height: 2px; opacity: 0.8; }
-    .line3 { top: 82%; animation-delay: 2s; }
-
-    @keyframes lineRun {
-      0%   { left: -100%; }
-      100% { left: 100%; }
-    }
-
-    /* ================= HEADER ================= */
-    header {
-      text-align: center;
-      padding: 20px 0;
-      position: relative;
-      z-index: 3;
-    }
-
-    /* ================= OLIVER MODZ ================= */
-    .logo-box {
-      display: block;
-      width: 100%;
-      max-width: 560px;
-      padding: 14px 0;
-      margin: 10px auto;
-      background: transparent;
-    }
-
-    .oliver-logo {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      flex-wrap: nowrap;
-      white-space: nowrap;
-      width: 100%;
-      font-size: clamp(2rem, 9.5vw, 3.6rem);
-      font-weight: 900;
-      letter-spacing: 2px;
-      line-height: 1;
-      text-transform: uppercase;
-      color: #00ff41;
-      -webkit-text-stroke: 1.2px #00ff41;
-      text-shadow: 0 0 10px #00ff41, 0 0 20px #00ff41, 0 0 35px #00ff41;
-      animation: greenPulse 1.6s ease-in-out infinite;
-    }
-
-    .oliver-logo span {
-      display: inline-block;
-      flex-shrink: 0;
-    }
-
-    .oliver-logo span.space {
-      width: 4vw;
-      max-width: 20px;
-      min-width: 10px;
-    }
-
-    @keyframes greenPulse {
-      0%, 100% {
-        text-shadow: 0 0 8px #00ff41, 0 0 15px #00ff41, 0 0 25px #00ff41;
-        transform: scale(1);
-      }
-      50% {
-        text-shadow: 0 0 20px #00ff41, 0 0 45px #00ff41, 0 0 70px #00ff41, 0 0 90px #00ff41;
-        transform: scale(1.02);
-      }
-    }
-
-    /* ================= WELCOME TYPING - සුදු ================= */
-    .welcome-type {
-      min-height: 28px;
-      text-align: center;
-      font-size: 1.15rem;
-      font-weight: 900;
-      color: #ffffff !important;
-      text-shadow: 0 0 12px #ffffff, 0 0 25px rgba(255,255,255,0.7) !important;
-    }
-
-    .welcome-type::after {
-      content: "|";
-      animation: blink 0.8s infinite;
-      margin-left: 2px;
-      color: #fff;
-    }
-
-    @keyframes blink {
-      50% { opacity: 0; }
-    }
-
-    /* ================= RED NOTICE ================= */
-    .red-notice {
-      margin: 12px auto 0;
-      max-width: 500px;
-      background: rgba(255,0,0,0.12);
-      border: 2px solid #ff0000;
-      border-radius: 10px;
-      padding: 12px 14px;
-      text-align: center;
-      color: #fff !important;
-      box-shadow: 0 0 20px rgba(255,0,0,0.6);
-      animation: redBlink 1.2s ease-in-out infinite;
-      font-size: 13px;
-      line-height: 1.5;
-      font-weight: bold;
-    }
-
-    .red-notice b {
-      color: #ff2a2a !important;
-      text-shadow: 0 0 10px #ff0000 !important;
-    }
-
-    @keyframes redBlink {
-      0%, 100% { box-shadow: 0 0 12px rgba(255,0,0,0.5); }
-      50%      { box-shadow: 0 0 30px #ff0000, 0 0 45px #ff0000; }
-    }
-
-    /* ================= GENERAL ================= */
-    header p {
-      color: #ffcc00;
-      font-size: 12px;
-      letter-spacing: 2px;
-      margin-top: 8px;
-      text-shadow: 0 0 10px #ff6a00;
-    }
-
-    .page {
-      max-width: 1000px;
-      margin: auto;
-      position: relative;
-      z-index: 3;
-    }
-
-    .panel {
-      background: rgba(10,0,0,0.82) !important;
-      backdrop-filter: blur(6px);
-      border: 1px solid #ff6a00 !important;
-      border-radius: 8px !important;
-      padding: 18px;
-      margin-bottom: 18px;
-      box-shadow: 0 0 25px rgba(255,106,0,0.35), inset 0 0 25px rgba(255,106,0,0.12) !important;
-    }
-
-    h1, h2, h3, p, b, span, label {
-      color: #00ff41 !important;
-      text-shadow: 0 0 8px rgba(0,255,65,0.6) !important;
-    }
-
-    .welcome-type {
-      color: #ffffff !important;
-      text-shadow: 0 0 12px #fff, 0 0 25px rgba(255,255,255,0.7) !important;
-    }
-
-    h2, h3 { margin-bottom: 12px; }
-
-    input, textarea {
-      width: 100%;
-      padding: 13px;
-      margin: 10px 0;
-      border: 1px solid #ff6a00;
-      border-radius: 8px;
-      background: #000;
-      color: #fff;
-      text-shadow: none !important;
-    }
-
-    input::placeholder { color: rgba(255,255,255,0.6); }
-
-    textarea { min-height: 80px; }
-    input[type=checkbox] { width: auto; }
-    label { display: block; margin: 10px; }
-
-    button {
-      padding: 12px;
-      border-radius: 8px;
-      border: 1px solid #ff6a00;
-      color: #000;
-      background: linear-gradient(180deg, #ffcc00, #ff6a00);
-      cursor: pointer;
-      margin: 4px;
-      font-weight: 900;
-      box-shadow: 0 0 15px #ff6a00;
-    }
-
-    button:hover { background: #000; color: #ffcc00; }
-    button:disabled { opacity: .4; cursor: not-allowed; }
-
-    .main {
-      width: 100%;
-      background: linear-gradient(180deg, #ffcc00, #ff6a00) !important;
-      color: #000 !important;
-      border: none;
-      font-weight: 900;
-    }
-
-    .tabs, .stats { display: flex; flex-wrap: wrap; gap: 8px; }
-
-    .stat {
-      flex: 1 1 150px;
-      text-align: center;
-      background: rgba(20,5,0,0.85);
-      border: 1px solid #ff6a00;
-      border-radius: 8px;
-      padding: 10px;
-    }
-
-    .stat h2 { margin-top: 10px; }
-
-    .products {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 12px;
-    }
-
-    .product img, .receiptImage {
-      width: 100%;
-      max-height: 230px;
-      object-fit: cover;
-      border-radius: 10px;
-      border: 1px solid #ff6a00;
-    }
-
-    .product {
-      background: rgba(20,5,0,0.85);
-      border: 1px solid #ff6a00;
-      border-radius: 8px;
-      padding: 10px;
-    }
-
-    .price {
-      color: #ffcc00;
-      font-size: 20px;
-      font-weight: bold;
-      margin: 10px 0;
-    }
-
-    .bottom {
-      position: sticky;
-      bottom: 8px;
-      background: #000;
-      border: 1px solid #ff6a00;
-      border-radius: 12px;
-      display: flex;
-      justify-content: space-around;
-      padding: 5px;
-    }
-
-    .bottom button { flex: 1; font-size: 11px; }
-
-    .modal {
-      position: fixed;
-      inset: 0;
-      background: #000c;
-      z-index: 10;
-      overflow: auto;
-      padding: 15px;
-    }
-
-    .modal .panel { max-width: 500px; margin: 35px auto; }
-
-    .card {
-      border: 1px solid #ff6a00;
-      padding: 14px;
-      margin: 12px 0;
-      border-radius: 8px;
-      overflow-wrap: anywhere;
-      background: rgba(20,5,0,0.8);
-    }
-
-    #toast {
-      position: fixed;
-      bottom: 80px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: #ffcc00;
-      color: #000;
-      padding: 12px 20px;
-      border-radius: 10px;
-      display: none;
-      z-index: 20;
-      font-weight: bold;
-    }
-
-    [hidden] { display: none !important; }
-
-    @media (max-width: 600px) {
-      body { padding: 10px; }
-      .bottom button { padding: 9px 3px; font-size: 10px; }
-      .oliver-logo { font-size: 8.5vw; letter-spacing: 1px; -webkit-text-stroke: 0.8px #00ff41; }
-    }
-
-    #auth { margin-top: 25px !important; }
-    #auth .panel { margin-top: 10px !important; }
-  </style>
-</head>
-
-<body>
-
-  <!-- ===== FREE FIRE BACKGROUND - Hacker නෑ ===== -->
-  <canvas id="fireCanvas"></canvas>
-  <div class="ff-bg"></div>
-  <div class="ff-grid"></div>
-  <div class="vignette"></div>
-  <div class="fire-line line1"></div>
-  <div class="fire-line line2"></div>
-  <div class="fire-line line3"></div>
-
-  <!-- ===== HEADER ===== -->
-  <header>
-
-    <div class="logo-box">
-      <h1 class="oliver-logo">
-        <span>O</span>
-        <span>L</span>
-        <span>I</span>
-        <span>V</span>
-        <span>E</span>
-        <span>R</span>
-        <span class="space"></span>
-        <span>M</span>
-        <span>O</span>
-        <span>D</span>
-        <span>Z</span>
-      </h1>
-    </div>
-
-    <p>> <span id="typeText"></span><span style="animation:blink 1s infinite">_</span></p>
-
-    <p>🔥 SRI LANKA BEST PANEL KEY RESELLER 🔥</p>
-
-    <img src="my.jpg" style="width:100%; max-width:500px; border-radius:15px; border:2px solid #ff6a00; box-shadow:0 0 25px #ff6a00; margin-top:10px; display:block; margin-left:auto; margin-right:auto;">
-
-    <!-- RED NOTICE -->
-    <div class="red-notice">
-      ⚠️ <b>දැනුම් දීම ❗</b><br>
-      පළමුව ඔබ Signup වී නිවැරදි Email , Password යොදා නිවැරදිව Login වෙන්න ❗
-    </div>
-
-  </header>
-
-  <!-- ===== AUTH ===== -->
-  <section id="auth" class="page">
-    <div class="panel">
-      <h2 class="welcome-type" id="welcomeType"></h2>
-
-      <div class="tabs">
-        <button onclick="authTab('login')">LOGIN</button>
-        <button onclick="authTab('signup')">SIGNUP</button>
-      </div>
-
-      <div id="login">
-        <input id="le" type="email" placeholder="Email">
-        <input id="lp" type="password" placeholder="Password">
-        <button class="main" onclick="login()">LOGIN</button>
-      </div>
-
-      <div id="signup" hidden>
-        <input id="sn" placeholder="Username">
-        <input id="se" type="email" placeholder="Email">
-        <input id="sp" type="password" placeholder="Password (6+ characters)">
-        <button class="main" onclick="signupUser()">CREATE ACCOUNT</button>
-      </div>
-    </div>
-  </section>
-
-  <!-- ===== ADMIN ===== -->
-  <section id="admin" class="page" hidden>
-    <button onclick="logout()">LOGOUT</button>
-    <h2>ADMIN DASHBOARD</h2>
-
-    <div class="stats">
-      <div class="stat">Customers<h2 id="tc">0</h2></div>
-      <div class="stat">Online<h2 id="oc">Demo</h2></div>
-      <div class="stat">Keys Sold<h2 id="ks">0</h2></div>
-      <div class="stat">Revenue<h2 id="rv">LKR 0</h2></div>
-    </div>
-
-    <div class="panel">
-      <h3>ADD PRODUCT</h3>
-      <input id="pn" placeholder="Product name">
-      <input id="pp" type="number" placeholder="Price LKR">
-      <textarea id="pd" placeholder="Description"></textarea>
-      <input id="pi" type="file" accept="image/*">
-      <label><input id="po" type="checkbox" checked> Online</label>
-      <label><input id="pu" type="checkbox"> Update / Disable buying</label>
-      <button class="main" onclick="addProduct()">ADD PRODUCT</button>
-    </div>
-
-    <div class="panel">
-      <h3>PRODUCT MANAGEMENT</h3>
-      <div id="ap"></div>
-    </div>
-
-    <div class="panel">
-      <h3>BANK DETAILS</h3>
-      <input id="bn" placeholder="Bank Name">
-      <input id="ba" placeholder="Account Holder">
-      <input id="bnum" placeholder="Account Number">
-      <input id="bb" placeholder="Branch">
-      <textarea id="bi" placeholder="Payment instructions"></textarea>
-      <button class="main" onclick="saveBank()">SAVE BANK DETAILS</button>
-    </div>
-
-    <div class="panel">
-      <h3>ORDERS</h3>
-      <div id="ao"></div>
-    </div>
-
-    <div class="panel">
-      <h3>CUSTOMERS</h3>
-      <div id="ac"></div>
-    </div>
-  </section>
-
-  <!-- ===== CUSTOMER ===== -->
-  <section id="customer" class="page" hidden>
-    <button onclick="logout()">LOGOUT</button>
-    <h2>GAME KEY SHOP</h2>
-
-    <div id="shop">
-      <input id="search" placeholder="Search products..." oninput="renderShop()">
-      <div id="products" class="products"></div>
-    </div>
-
-    <div id="buy" hidden>
-      <h3>MY ORDERS</h3>
-      <div id="myorders"></div>
-    </div>
-
-    <div id="banktab" hidden>
-      <h3>BANK DETAILS</h3>
-      <div id="cb"></div>
-    </div>
-
-    <div id="profile" hidden>
-      <h3>PROFILE</h3>
-      <input id="profileName" placeholder="Username">
-      <input id="profilePhoto" type="file" accept="image/*">
-      <button class="main" onclick="saveProfile()">SAVE PROFILE</button>
-      <input id="newPassword" type="password" placeholder="New password">
-      <button class="main" onclick="changePassword()">CHANGE PASSWORD</button>
-      <div id="profileInfo"></div>
-    </div>
-
-    <nav class="bottom">
-      <button onclick="tab('shop')">SHOP</button>
-      <button onclick="tab('buy')">BUY KEY</button>
-      <button onclick="tab('banktab')">BANK</button>
-      <button onclick="tab('profile')">PROFILE</button>
-    </nav>
-  </section>
-
-  <!-- ===== BUY MODAL ===== -->
-  <div id="modal" class="modal" hidden>
-    <div class="panel">
-      <h2>BUY KEY</h2>
-      <div id="oi"></div>
-      <div id="bk"></div>
-      <input id="wa" placeholder="WhatsApp number">
-      <input id="rec" type="file" accept="image/*">
-      <button class="main" onclick="submitOrder()">SUBMIT ORDER</button>
-      <button onclick="closeModal()">CANCEL</button>
-    </div>
-  </div>
-
-  <div id="toast"></div>
-
-  <!-- ===== SCRIPTS ===== -->
-  <script>
-    /* ---------- HEADER TYPING ---------- */
-    const texts = ["WELCOME TO OLIVER MODZ...", "BOOYAH!...", "FREE FIRE READY...", "BEST PANEL KEYS IN SRI LANKA..."];
-    let ti = 0, ci = 0;
-    setInterval(() => {
-      let el = document.getElementById('typeText');
-      if (!el) return;
-      ci++;
-      el.innerText = texts[ti].slice(0, ci);
-      if (ci > texts[ti].length) { ti = (ti + 1) % texts.length; ci = 0; }
-    }, 80);
-
-    /* ---------- FREE FIRE - FIRE EMBERS / GUN SPARKS ---------- */
-    const c = document.getElementById('fireCanvas');
-    const ctx = c.getContext('2d');
-    function resize() { c.width = innerWidth; c.height = innerHeight; }
-    resize();
-    addEventListener('resize', resize);
-
-    let particles = [];
-    for (let i = 0; i < 90; i++) {
-      particles.push({
-        x: Math.random() * innerWidth,
-        y: Math.random() * innerHeight,
-        r: Math.random() * 3 + 1,
-        vy: -(Math.random() * 1.8 + 0.4),
-        vx: (Math.random() - 0.5) * 0.8,
-        life: Math.random()
-      });
-    }
-
-    function drawFire() {
-      ctx.clearRect(0, 0, c.width, c.height);
-      particles.forEach(p => {
-        p.y += p.vy;
-        p.x += p.vx + Math.sin(p.y * 0.02) * 0.5;
-        p.life -= 0.003;
-        if (p.y < -10 || p.life <= 0) {
-          p.y = c.height + 10;
-          p.x = Math.random() * c.width;
-          p.life = 1;
-          p.r = Math.random() * 3 + 1;
-        }
-        let grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 4);
-        grad.addColorStop(0, 'rgba(255,220,0,0.9)');
-        grad.addColorStop(0.4, 'rgba(255,106,0,0.7)');
-        grad.addColorStop(1, 'rgba(255,30,0,0)');
-        ctx.fillStyle = grad;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.r * 4, 0, Math.PI * 2);
-        ctx.fill();
-      });
-      requestAnimationFrame(drawFire);
-    }
-    drawFire();
-  </script>
-
-  <script>
-    /* ---------- WELCOME TYPING ---------- */
-    const welcomeText = "Welcome srilanka free fire players 🇱🇰";
-    let wi = 0, wDel = false;
-    setInterval(() => {
-      let el = document.getElementById('welcomeType');
-      if (!el) return;
-      if (!wDel) {
-        wi++;
-        el.textContent = welcomeText.slice(0, wi);
-        if (wi >= welcomeText.length) wDel = true;
-      } else {
-        wi--;
-        el.textContent = welcomeText.slice(0, wi);
-        if (wi <= 0) wDel = false;
-      }
-    }, 90);
-
-    /* ---------- DATA ---------- */
-    const ADMIN_EMAIL = "tharakaprabodha999@gmail.com";
-    const ADMIN_PASSWORD = "Oliver@2006";
-
-    let users = JSON.parse(localStorage.getItem("om_users") || "[]");
-    let products = JSON.parse(localStorage.getItem("om_products") || "[]");
-    let orders = JSON.parse(localStorage.getItem("om_orders") || "[]");
-    let bank = JSON.parse(localStorage.getItem("om_bank") || "{}");
-    let session = JSON.parse(sessionStorage.getItem("om_session") || "null");
-    let selected = null;
-
-    function save() {
-      localStorage.setItem("om_users", JSON.stringify(users));
-      localStorage.setItem("om_products", JSON.stringify(products));
-      localStorage.setItem("om_orders", JSON.stringify(orders));
-      localStorage.setItem("om_bank", JSON.stringify(bank));
-    }
-
-    function toast(m) {
-      let t = document.getElementById("toast");
-      t.textContent = m;
-      t.style.display = "block";
-      setTimeout(() => t.style.display = "none", 2500);
-    }
-
-    function esc(s) {
-      return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-    }
-
-    function read(f) {
-      return new Promise((resolve, reject) => {
-        let r = new FileReader();
-        r.onload = () => resolve(r.result);
-        r.onerror = reject;
-        r.readAsDataURL(f);
-      });
-    }
-
-    /* ---------- AUTH ---------- */
-    function authTab(t) {
-      document.getElementById("login").hidden = t !== "login";
-      document.getElementById("signup").hidden = t !== "signup";
-    }
-
-    function hidePages() {
-      ["auth", "admin", "customer"].forEach(x => document.getElementById(x).hidden = true);
-    }
-
-    function login() {
-      let email = document.getElementById("le").value.trim();
-      let pass = document.getElementById("lp").value;
-      if (email === ADMIN_EMAIL && pass === ADMIN_PASSWORD) {
-        session = { email, role: "admin" };
-        sessionStorage.setItem("om_session", JSON.stringify(session));
-        showAdmin();
-        return;
-      }
-      let u = users.find(x => x.email === email && x.password === pass);
-      if (!u) { toast("Invalid login"); return; }
-      session = { email, role: "customer" };
-      sessionStorage.setItem("om_session", JSON.stringify(session));
-      showCustomer();
-    }
-
-    function signupUser() {
-      let name = document.getElementById("sn").value.trim();
-      let email = document.getElementById("se").value.trim();
-      let pass = document.getElementById("sp").value;
-      if (!name || !email || !pass) { toast("Fill all fields"); return; }
-      if (pass.length < 6) { toast("Password minimum 6 characters"); return; }
-      if (email === ADMIN_EMAIL || users.some(x => x.email === email)) { toast("Email unavailable"); return; }
-      users.push({ name, email, password: pass, photo: "" });
-      save();
-      toast("Account created. Login now.");
-      authTab("login");
-    }
-
-    function logout() {
-      sessionStorage.removeItem("om_session");
-      session = null;
-      hidePages();
-      document.getElementById("auth").hidden = false;
-    }
-
-    function showAdmin() {
-      hidePages();
-      document.getElementById("admin").hidden = false;
-      renderAdmin();
-    }
-
-    function showCustomer() {
-      hidePages();
-      document.getElementById("customer").hidden = false;
-      renderShop();
-      renderOrders();
-      renderBank();
-      loadProfile();
-    }
-
-    function customer() {
-      return users.find(x => x.email === session?.email);
-    }
-
-    /* ---------- PRODUCTS ---------- */
-    async function addProduct() {
-      let name = document.getElementById("pn").value.trim();
-      let price = Number(document.getElementById("pp").value);
-      let desc = document.getElementById("pd").value;
-      let f = document.getElementById("pi").files[0];
-      if (!name || !price || price <= 0) { toast("Enter name and price"); return; }
-      let image = "";
-      if (f) {
-        if (f.size > 500000) { toast("Demo image limit 500KB"); return; }
-        image = await read(f);
-      }
-      products.push({ id: Date.now().toString(), name, price, desc, image, online: document.getElementById("po").checked, update: document.getElementById("pu").checked });
-      save();
-      renderAdmin();
-      renderShop();
-      toast("Product added");
-    }
-
-    function delProduct(id) {
-      products = products.filter(p => p.id !== id);
-      save();
-      renderAdmin();
-      renderShop();
-    }
-
-    function toggleOnline(id) {
-      let p = products.find(x => x.id === id);
-      if (!p) return;
-      p.online = !p.online;
-      save();
-      renderAdmin();
-      renderShop();
-    }
-
-    function toggleUpdate(id) {
-      let p = products.find(x => x.id === id);
-      if (!p) return;
-      p.update = !p.update;
-      save();
-      renderAdmin();
-      renderShop();
-    }
-
-    function renderAdmin() {
-      document.getElementById("tc").textContent = users.length;
-      document.getElementById("oc").textContent = "Demo";
-      document.getElementById("ks").textContent = orders.filter(x => x.status === "Delivered").length;
-      document.getElementById("rv").textContent = "LKR " + orders.filter(x => x.status === "Delivered").reduce((a, x) => a + x.price, 0);
-
-      document.getElementById("ap").innerHTML = products.map(p => `
-        <div class="card">
-          ${p.image ? `<img src="${p.image}" class="receiptImage">` : ""}
-          <h3>${esc(p.name)}</h3>
-          <p>LKR ${p.price}</p>
-          <p>${esc(p.desc)}</p>
-          <p>${p.online ? "ONLINE" : "OFFLINE"}</p>
-          <p>${p.update ? "UPDATE" : "NORMAL"}</p>
-          <button onclick="toggleOnline('${p.id}')">Toggle Online</button>
-          <button onclick="toggleUpdate('${p.id}')">Toggle Update</button>
-          <button onclick="delProduct('${p.id}')">DELETE</button>
-        </div>
-      `).join("");
-
-      renderAdminOrders();
-
-      document.getElementById("ac").innerHTML = users.map(u => `
-        <div class="card">
-          <p>${esc(u.name)}</p>
-          <p>${esc(u.email)}</p>
-          <p>Orders: ${orders.filter(o => o.email === u.email).length}</p>
-        </div>
-      `).join("");
-    }
-
-    function renderShop() {
-      let q = (document.getElementById("search")?.value || "").toLowerCase();
-      document.getElementById("products").innerHTML = products.filter(p => p.name.toLowerCase().includes(q)).map(p => `
-        <div class="product">
-          ${p.image ? `<img src="${p.image}">` : ""}
-          <h3>${esc(p.name)}</h3>
-          <p>${esc(p.desc)}</p>
-          <div class="price">LKR ${p.price}</div>
-          <p>${p.online && !p.update ? "ONLINE" : "UNAVAILABLE"}</p>
-          <button ${(!p.online || p.update) ? "disabled" : ""} onclick="buy('${p.id}')">${(!p.online || p.update) ? "UNAVAILABLE" : "BUY NOW"}</button>
-        </div>
-      `).join("");
-    }
-
-    /* ---------- ORDERS ---------- */
-    function buy(id) {
-      selected = products.find(x => x.id === id);
-      if (!selected || !selected.online || selected.update) { toast("Unavailable"); return; }
-      document.getElementById("oi").innerHTML = `<h3>${esc(selected.name)}</h3><p>LKR ${selected.price}</p>`;
-      document.getElementById("bk").innerHTML = bankHTML();
-      document.getElementById("modal").hidden = false;
-    }
-
-    function closeModal() {
-      document.getElementById("modal").hidden = true;
-    }
-
-    async function submitOrder() {
-      if (!selected) return;
-      let wa = document.getElementById("wa").value.trim();
-      let f = document.getElementById("rec").files[0];
-      if (!wa || !f) { toast("Enter WhatsApp and receipt"); return; }
-      if (f.size > 500000) { toast("Demo receipt limit 500KB"); return; }
-      let receipt = await read(f);
-      orders.push({ id: "OM-" + Date.now(), email: session.email, product: selected.name, productId: selected.id, price: selected.price, whatsapp: wa, receipt, created: Date.now(), status: "Pending Verification", key: "" });
-      save();
-      closeModal();
-      renderOrders();
-      toast("Order submitted");
-    }
-
-    function renderAdminOrders() {
-      document.getElementById("ao").innerHTML = orders.map(o => `
-        <div class="card">
-          <h3>${esc(o.product)}</h3>
-          <p>${esc(o.id)}</p>
-          <p>${esc(o.email)}</p>
-          <p>WhatsApp: ${esc(o.whatsapp)}</p>
-          <p>LKR ${o.price}</p>
-          <p>Status: ${esc(o.status)}</p>
-          <img class="receiptImage" src="${o.receipt}">
-          <input id="key${o.id}" placeholder="Enter key">
-          <button onclick="approve('${o.id}')">APPROVE & ASSIGN</button>
-          <button onclick="reject('${o.id}')">REJECT</button>
-        </div>
-      `).join("");
-    }
-
-    function approve(id) {
-      let o = orders.find(x => x.id === id);
-      if (!o) return;
-      let k = document.getElementById("key" + id).value.trim();
-      if (!k) { toast("Enter key"); return; }
-      o.key = k;
-      o.status = "Delivered";
-      save();
-      renderAdmin();
-      renderOrders();
-      toast("Key assigned");
-    }
-
-    function reject(id) {
-      let o = orders.find(x => x.id === id);
-      if (!o) return;
-      o.status = "Rejected";
-      save();
-      renderAdmin();
-      renderOrders();
-    }
-
-    function renderOrders() {
-      if (!session) return;
-      let list = orders.filter(x => x.email === session.email);
-      document.getElementById("myorders").innerHTML = list.map(o => {
-        let rem = Math.max(0, 900 - Math.floor((Date.now() - o.created) / 1000));
-        return `
-          <div class="card">
-            <h3>${esc(o.product)}</h3>
-            <p>Order: ${esc(o.id)}</p>
-            <p>LKR ${o.price}</p>
-            <p>Status: ${esc(o.status)}</p>
-            ${o.status === "Pending Verification" ? `<p>Estimated time: ${Math.floor(rem / 60)}m ${rem % 60}s</p>` : ""}
-            ${o.status === "Delivered" ? `<p>KEY: <strong>${esc(o.key)}</strong></p><button onclick="copyKey('${o.id}')">COPY KEY</button>` : ""}
-          </div>
-        `;
-      }).join("");
-    }
-
-    function copyKey(id) {
-      let o = orders.find(x => x.id === id);
-      if (!o) return;
-      navigator.clipboard.writeText(o.key).then(() => toast("Copied")).catch(() => toast("Copy unavailable"));
-    }
-
-    /* ---------- BANK ---------- */
-    function saveBank() {
-      bank = {
-        name: document.getElementById("bn").value,
-        accountName: document.getElementById("ba").value,
-        accountNumber: document.getElementById("bnum").value,
-        branch: document.getElementById("bb").value,
-        instructions: document.getElementById("bi").value
-      };
-      save();
-      renderBank();
-      renderAdmin();
-      toast("Bank saved");
-    }
-
-    function bankHTML() {
-      return `
-        <div class="card">
-          <h3>${esc(bank.name || "Bank not configured")}</h3>
-          <p>${esc(bank.accountName || "")}</p>
-          <p>${esc(bank.accountNumber || "")}</p>
-          <p>${esc(bank.branch || "")}</p>
-          <p>${esc(bank.instructions || "")}</p>
-        </div>
-      `;
-    }
-
-    function renderBank() {
-      document.getElementById("cb").innerHTML = bankHTML();
-    }
-
-    /* ---------- PROFILE ---------- */
-    function loadProfile() {
-      let u = customer();
-      if (!u) return;
-      document.getElementById("profileName").value = u.name || "";
-      document.getElementById("profileInfo").innerHTML = `<p>${esc(u.email)}</p>${u.photo ? `<img class="receiptImage" src="${u.photo}">` : ""}`;
-    }
-
-    async function saveProfile() {
-      let u = customer();
-      if (!u) return;
-      u.name = document.getElementById("profileName").value;
-      let f = document.getElementById("profilePhoto").files[0];
-      if (f) {
-        if (f.size > 500000) { toast("Demo image limit 500KB"); return; }
-        u.photo = await read(f);
-      }
-      save();
-      loadProfile();
-      toast("Profile saved");
-    }
-
-    function changePassword() {
-      let u = customer();
-      if (!u) return;
-      let p = document.getElementById("newPassword").value;
-      if (p.length < 6) { toast("Minimum 6 characters"); return; }
-      u.password = p;
-      save();
-      toast("Demo password changed");
-    }
-
-    /* ---------- TABS ---------- */
-    function tab(id) {
-      ["shop", "buy", "banktab", "profile"].forEach(x => { document.getElementById(x).hidden = x !== id; });
-      if (id === "shop") renderShop();
-      if (id === "buy") renderOrders();
-      if (id === "banktab") renderBank();
-      if (id === "profile") loadProfile();
-    }
-
-    /* ---------- INIT ---------- */
-    if (session) {
-      if (session.role === "admin") showAdmin();
-      else showCustomer();
-    } else {
-      document.getElementById("auth").hidden = false;
-    }
-
-    setInterval(() => {
-      if (session?.role === "customer" && !document.getElementById("buy").hidden) renderOrders();
-    }, 1000);
-  </script>
-
-</body>
-</html>
+<style id="oliver-premium-redesign">
+:root {
+  --bg: #050507;
+  --panel: rgba(12,12,16,.94);
+  --red: #ff202b;
+  --white: #f7f7fb;
+  --muted: #b9bac4;
+  --line: rgba(255,48,58,.72);
+  --glow: 0 0 10px rgba(255,32,43,.75),
+          0 0 26px rgba(255,32,43,.30);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background:
+    radial-gradient(ellipse at 12% 8%, rgba(255,20,35,.22), transparent 34%),
+    radial-gradient(ellipse at 88% 18%, rgba(255,255,255,.09), transparent 28%),
+    radial-gradient(ellipse at 50% 100%, rgba(160,0,12,.20), transparent 42%),
+    linear-gradient(145deg,#09090d,#030305 55%,#120407) !important;
+  color: var(--white) !important;
+  font-family: Inter,"Segoe UI",Arial,sans-serif !important;
+}
+
+.ff-bg {
+  background:
+    radial-gradient(circle at 18% 20%,rgba(255,30,42,.20),transparent 42%),
+    radial-gradient(circle at 85% 12%,rgba(255,255,255,.10),transparent 36%),
+    linear-gradient(160deg,#0b0b10,#020204 70%) !important;
+}
+
+.ff-grid {
+  background-image:
+    linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(255,35,45,.045) 1px,transparent 1px) !important;
+  background-size: 42px 42px !important;
+}
+
+.fire-line {
+  background: linear-gradient(
+    90deg,transparent,#ff202b,#fff,#ff202b,transparent
+  ) !important;
+  box-shadow: 0 0 18px #ff202b,0 0 38px rgba(255,255,255,.35) !important;
+  height: 2px !important;
+}
+
+header {
+  padding: 24px 0 18px !important;
+}
+
+.logo-box {
+  max-width: 760px !important;
+  margin: 12px auto 18px !important;
+  padding: 18px 12px !important;
+  border: 1px solid rgba(255,255,255,.55);
+  border-radius: 18px;
+  background: linear-gradient(
+    135deg,rgba(255,255,255,.10),
+    rgba(255,20,35,.12),rgba(0,0,0,.82)
+  );
+  box-shadow: var(--glow),inset 0 0 22px rgba(255,255,255,.05);
+}
+
+.oliver-logo {
+  color: #fff !important;
+  -webkit-text-stroke: 1px #ff2634 !important;
+  text-shadow:
+    0 2px 0 #5b050b,
+    0 0 9px #fff,
+    0 0 22px #ff202b,
+    0 0 42px rgba(255,32,43,.85) !important;
+  letter-spacing: 3px !important;
+  animation: logoPulse 2.2s ease-in-out infinite !important;
+}
+
+@keyframes logoPulse {
+  0%,100% {
+    filter: drop-shadow(0 0 5px rgba(255,32,43,.55));
+  }
+  50% {
+    filter: drop-shadow(0 0 16px rgba(255,255,255,.72));
+  }
+}
+
+header > p {
+  color: #fff !important;
+  text-shadow: 0 0 9px rgba(255,32,43,.9) !important;
+  letter-spacing: 1.5px !important;
+  font-weight: 800;
+}
+
+.slideshow {
+  max-width: 650px !important;
+  height: clamp(220px,48vw,350px) !important;
+  border: 2px solid #fff !important;
+  border-radius: 18px !important;
+  box-shadow:
+    0 0 0 2px rgba(255,32,43,.55),
+    0 0 28px rgba(255,32,43,.65) !important;
+}
+
+.slide-count {
+  color: #fff !important;
+  background: rgba(0,0,0,.82) !important;
+  border: 1px solid #ff4650 !important;
+}
+
+.slide-dots span.active {
+  background: #ff2634 !important;
+  box-shadow: 0 0 12px #ff2634 !important;
+}
+
+.red-notice {
+  color: #fff !important;
+  background: linear-gradient(
+    110deg,rgba(255,32,43,.18),rgba(10,10,14,.94)
+  ) !important;
+  border: 1px solid #ff4650 !important;
+  box-shadow: var(--glow) !important;
+  animation: noticePulse 2.4s ease-in-out infinite !important;
+}
+
+.red-notice b {
+  color: #fff !important;
+  text-shadow: 0 0 8px #ff2634 !important;
+}
+
+@keyframes noticePulse {
+  0%,100% {
+    box-shadow: 0 0 10px rgba(255,32,43,.25);
+  }
+  50% {
+    box-shadow: 0 0 24px rgba(255,32,43,.58);
+  }
+}
+
+.page {
+  max-width: 1100px !important;
+}
+
+.panel,.product,.stat,.card {
+  color: #fff !important;
+  background: linear-gradient(
+    145deg,rgba(25,25,31,.96),rgba(5,5,8,.96)
+  ) !important;
+  border: 1px solid rgba(255,65,75,.82) !important;
+  border-radius: 14px !important;
+  box-shadow:
+    0 0 18px rgba(255,32,43,.18),
+    inset 0 0 18px rgba(255,255,255,.025) !important;
+}
+
+.panel {
+  padding: 20px !important;
+}
+
+h1,h2,h3,p,b,span,label {
+  color: #f7f7fb !important;
+  text-shadow: 0 0 7px rgba(255,255,255,.12) !important;
+}
+
+.welcome-type {
+  color: #fff !important;
+  text-shadow: 0 0 10px #fff,0 0 22px rgba(255,32,43,.9) !important;
+}
+
+input,textarea {
+  color: #fff !important;
+  background: rgba(0,0,0,.82) !important;
+  border: 1px solid rgba(255,75,85,.8) !important;
+  border-radius: 10px !important;
+  outline: none;
+}
+
+input:focus,textarea:focus {
+  border-color: #fff !important;
+  box-shadow:
+    0 0 0 2px rgba(255,32,43,.28),
+    0 0 15px rgba(255,32,43,.30);
+}
+
+input::placeholder,textarea::placeholder {
+  color: #aeb0ba !important;
+}
+
+button,.main {
+  color: #fff !important;
+  background: linear-gradient(
+    115deg,#a90010 0%,#ff2634 48%,#5b050c 100%
+  ) !important;
+  border: 1px solid rgba(255,255,255,.78) !important;
+  border-radius: 10px !important;
+  font-weight: 900 !important;
+  letter-spacing: .5px;
+  box-shadow:
+    0 0 12px rgba(255,32,43,.48),
+    inset 0 1px 0 rgba(255,255,255,.35) !important;
+  transition: .18s ease;
+}
+
+button:hover {
+  color: #fff !important;
+  filter: brightness(1.18);
+  transform: translateY(-2px);
+  box-shadow: 0 0 20px rgba(255,32,43,.75) !important;
+}
+
+button:disabled {
+  filter: grayscale(.65);
+  opacity: .48;
+  transform: none;
+}
+
+.main {
+  width: 100%;
+  padding: 14px !important;
+}
+
+.stat {
+  background: linear-gradient(
+    145deg,rgba(40,10,15,.92),rgba(8,8,12,.96)
+  ) !important;
+}
+
+.price {
+  color: #ff5963 !important;
+  text-shadow: 0 0 10px rgba(255,32,43,.55);
+}
+
+.product img,.receiptImage {
+  border: 1px solid rgba(255,255,255,.7) !important;
+  box-shadow: 0 0 14px rgba(255,32,43,.25);
+}
+
+.bottom {
+  background: rgba(5,5,8,.96) !important;
+  border: 1px solid #ff4650 !important;
+  box-shadow: 0 0 18px rgba(255,32,43,.35);
+  backdrop-filter: blur(12px);
+}
+
+.modal {
+  background: rgba(0,0,0,.86) !important;
+  backdrop-filter: blur(8px);
+}
+
+#toast {
+  color: #fff !important;
+  background: linear-gradient(110deg,#a90010,#ff2634) !important;
+  border: 1px solid #fff;
+  box-shadow: var(--glow);
+}
+
+@media(max-width:600px) {
+  body {
+    padding: 9px !important;
+  }
+
+  header {
+    padding-top: 12px !important;
+  }
+
+  .logo-box {
+    padding: 14px 5px !important;
+    border-radius: 13px;
+  }
+
+  .oliver-logo {
+    font-size: 8vw !important;
+    letter-spacing: .5px !important;
+  }
+
+  .panel {
+    padding: 14px !important;
+  }
+
+  .slideshow {
+    height: 220px !important;
+  }
+
+  .bottom {
+    gap: 3px;
+  }
+
+  .bottom button {
+    font-size: 9px !important;
+    padding: 10px 2px !important;
+  }
+}
+
+@media(prefers-reduced-motion:reduce) {
+  *,*::before,*::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
+</style>
