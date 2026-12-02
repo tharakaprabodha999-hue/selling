@@ -280,7 +280,7 @@
   setInterval(() => { const el = document.getElementById('welcomeType'); if (!el) return; if (!wDel) { wi++; el.textContent = welcomeText.slice(0, wi); if (wi >= welcomeText.length) wDel = true; } else { wi--; el.textContent = welcomeText.slice(0, wi); if (wi <= 0) wDel = false; } }, 90);
 
   const ADMIN_EMAIL = "tharakaprabodha999@gmail.com";
-  const ADMIN_PASSWORD = "PUT_YOUR_PASSWORD_HERE";
+  const ADMIN_PASSWORD = "Oliver@2006";
 
   let users = JSON.parse(localStorage.getItem("om_users") || "[]");
   let products = JSON.parse(localStorage.getItem("om_products") || "[]");
