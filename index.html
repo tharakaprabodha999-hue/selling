@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+ <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -43,12 +43,12 @@
   .product { padding: 10px; position: relative; overflow: hidden; }
   .product h3 { text-align: center !important; font-size: 22px !important; margin: 6px 0 4px 0 !important; }
   .product > p { text-align: center !important; }
-  /* Title Chips - පොටෝ එකේ වගේ */
   .tag-list { display: flex; flex-wrap: wrap; justify-content: center; gap: 7px; margin: 8px 0 10px 0; }
   .tag-chip { display: inline-flex; align-items: center; gap: 5px; background: linear-gradient(135deg, #2a1508, #1a0a05); border: 1px solid #ff9a3d; color: #fff; padding: 6px 12px; border-radius: 10px; font-size: 12.5px; font-weight: 800; box-shadow: 0 0 10px rgba(255,154,61,.25); white-space: nowrap; }
   .price { font-size: 20px; font-weight: bold; margin: 10px 0; }
   .bottom { position: sticky; bottom: 8px; display: flex; justify-content: space-around; padding: 5px; }
   .bottom button { flex: 1; font-size: 11px; }
+  .bottom button.active { background: linear-gradient(115deg,#ff2634,#a90010) !important; box-shadow: 0 0 16px rgba(255,32,43,.7) !important; }
   .modal { position: fixed; inset: 0; z-index: 10; overflow: auto; padding: 15px; }
   .modal .panel { max-width: 500px; margin: 35px auto; }
   .card { padding: 14px; margin: 12px 0; overflow-wrap: anywhere; }
@@ -57,8 +57,17 @@
   #auth { margin-top: 25px !important; }
   #auth .panel { margin-top: 10px !important; }
   .profile-top { text-align: center; margin-bottom: 14px; }
-  .profile-avatar { width: 110px; height: 110px; border-radius: 50%; object-fit: cover; border: 3px solid #fff; box-shadow: 0 0 18px rgba(255,32,43,.7); background: #111; display: block; margin: 0 auto 10px; }
-  .profile-avatar-placeholder { width: 110px; height: 110px; border-radius: 50%; border: 3px solid #fff; background: linear-gradient(135deg,#a90010,#ff2634); display: flex; align-items: center; justify-content: center; font-size: 42px; font-weight: 900; color: #fff; margin: 0 auto 10px; }
+  .profile-avatar { width: 110px; height: 110px; border-radius: 50%; object-fit: cover; border: 3px solid #fff; box-shadow: 0 0 18px rgba(255,32,43,.7); background: #111; display: block; margin: 0 auto 10px; cursor: pointer; }
+  .profile-avatar-placeholder { width: 110px; height: 110px; border-radius: 50%; border: 3px solid #fff; background: linear-gradient(135deg,#a90010,#ff2634); display: flex; align-items: center; justify-content: center; font-size: 32px; font-weight: 900; color: #fff; margin: 0 auto 10px; cursor: pointer; }
+  .profile-avatar-wrap { position: relative; display: inline-block; cursor: pointer; }
+  .profile-avatar-wrap::after { content: "📷"; position: absolute; bottom: 12px; right: 2px; background: #ff2634; border: 2px solid #fff; width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 15px; box-shadow: 0 0 12px rgba(255,32,43,.8); }
+  .profile-hint { font-size: 11px; opacity: .75; margin-top: -4px; margin-bottom: 10px; }
+  /* PROFILE - අකුරු පොඩි */
+  #profile h3 { font-size: 16px !important; }
+  #profileInfo p { font-size: 13px !important; }
+  #profileInfo b { font-size: 14px !important; }
+  #profile input { font-size: 12px !important; padding: 10px !important; }
+  #profile button { font-size: 12px !important; padding: 10px !important; }
   .logout-btn { background: linear-gradient(115deg,#333,#000) !important; }
   .product-badges { position: absolute; top: 12px; left: 12px; z-index: 5; display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
   .badge-online { background: #00c853; color: #fff; font-size: 11px; font-weight: 900; letter-spacing: 1px; padding: 5px 10px; border-radius: 20px; border: 1px solid #fff; box-shadow: 0 0 10px #00ff6a, 0 0 22px rgba(0,255,106,.7); animation: onlineGlow 1.6s ease-in-out infinite; }
@@ -67,23 +76,26 @@
   .badge-update .gear { display: inline-block; animation: spinGear 2s linear infinite; }
   @keyframes spinGear { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
   @keyframes updateGlow { 0%,100% { box-shadow: 0 0 6px #ffcc00; } 50% { box-shadow: 0 0 18px #ffcc00, 0 0 32px rgba(255,204,0,.8); } }
-  .purchase-header { background: linear-gradient(90deg,#ff4d6d,#ff7a8a); color:#fff; text-align:center; padding:11px; border-radius:12px; font-weight:900; font-size:14px; letter-spacing:1px; margin:8px 0; box-shadow:0 0 18px rgba(255,77,109,.5); }
+  /* PURCHASE KEY Header - පොඩි */
+  .purchase-header { background: linear-gradient(90deg,#ff4d6d,#ff7a8a); color:#fff; text-align:center; padding:9px; border-radius:12px; font-weight:900; font-size:12px; letter-spacing:1px; margin:8px 0; box-shadow:0 0 18px rgba(255,77,109,.5); }
   .plan-list { display:flex; flex-direction:column; gap:8px; }
+  /* Price Bar / Plan Row - පොඩි */
   .plan-row { display:flex; align-items:center; justify-content:space-between; gap:6px; background:#0d0d12; border:1px solid rgba(255,255,255,.12); border-radius:11px; padding:8px 10px; }
   .plan-left { border-left:4px solid #ff4d6d; padding-left:10px; min-width:90px; text-align:left !important; }
-  .plan-left b { display:block; font-size:13px; color:#fff; text-align:left !important; }
-  .plan-left span { color:#00e5a0; font-weight:900; font-size:12px; }
+  .plan-left b { display:block; font-size:11px; color:#fff; text-align:left !important; }
+  .plan-left span { color:#00e5a0; font-weight:900; font-size:10.5px; }
   .qty-box { display:flex; align-items:center; gap:4px; background:#000; border-radius:10px; padding:3px; }
-  .qty-btn { width:27px; height:27px; padding:0; font-size:15px; font-weight:900; background:#1a0f12 !important; border:1px solid rgba(255,77,109,.5) !important; border-radius:8px !important; }
-  .qty-num { min-width:18px; text-align:center; font-weight:900; color:#fff; font-size:13px; }
-  .get-btn { background: linear-gradient(90deg,#ff5c7a,#ff8a9a) !important; border:none !important; padding:8px 15px !important; border-radius:9px !important; font-weight:900 !important; font-size:13px !important; box-shadow:0 0 12px rgba(255,92,122,.5) !important; }
+  .qty-btn { width:24px; height:24px; padding:0; font-size:13px; font-weight:900; background:#1a0f12 !important; border:1px solid rgba(255,77,109,.5) !important; border-radius:8px !important; }
+  .qty-num { min-width:18px; text-align:center; font-weight:900; color:#fff; font-size:11px; }
+  .get-btn { background: linear-gradient(90deg,#ff5c7a,#ff8a9a) !important; border:none !important; padding:6px 11px !important; border-radius:9px !important; font-weight:900 !important; font-size:11px !important; box-shadow:0 0 12px rgba(255,92,122,.5) !important; }
   .plan-mini { display:flex; gap:6px; flex-wrap:wrap; margin:8px 0; }
   .plan-chip { background:#111; border:1px solid #ff4d6d; color:#fff; padding:6px 10px; border-radius:20px; font-size:12px; font-weight:800; }
   .plan-chip span { color:#ffcc00; }
   .plan-add-row { display:flex; gap:8px; }
   .plan-add-row input { flex:1; }
-  .purchase-btn { width: 100% !important; display: block !important; padding: 12px !important; font-size: 14px !important; letter-spacing: 1.5px !important; border-radius: 12px !important; margin: 12px 0 0 0 !important; background: linear-gradient(90deg, #ff4d6d, #ff7a8a) !important; box-shadow: 0 0 18px rgba(255,77,109,.6) !important; }
-  .close-btn { padding: 11px !important; font-size: 14px !important; }
+  /* PURCHASE KEY Button - පොඩි */
+  .purchase-btn { width: 100% !important; display: block !important; padding: 10px !important; font-size: 11px !important; letter-spacing: 1px !important; border-radius: 12px !important; margin: 12px 0 0 0 !important; background: linear-gradient(90deg, #ff4d6d, #ff7a8a) !important; box-shadow: 0 0 18px rgba(255,77,109,.6) !important; }
+  .close-btn { padding: 10px !important; font-size: 11px !important; }
 </style>
 <style id="oliver-premium-redesign">
   :root { --bg: #050507; --panel: rgba(12,12,16,.94); --red: #ff202b; --white: #f7f7fb; --muted: #b9bac4; --line: rgba(255,48,58,.72); --glow: 0 0 10px rgba(255,32,43,.75), 0 0 26px rgba(255,32,43,.30); }
@@ -129,7 +141,7 @@
 <canvas id="fireCanvas"></canvas>
 <div class="ff-bg"></div><div class="ff-grid"></div><div class="vignette"></div>
 <div class="fire-line line1"></div><div class="fire-line line2"></div><div class="fire-line line3"></div>
-<header>
+<header id="mainHeader">
   <div class="logo-box"><h1 class="oliver-logo"><span>O</span><span>L</span><span>I</span><span>V</span><span>E</span><span>R</span><span class="space"></span><span>M</span><span>O</span><span>D</span><span>Z</span></h1></div>
   <p>> <span id="typeText"></span><span style="animation:blink 1s infinite">_</span></p>
   <p>🔥 SRI LANKA BEST GAMING KEY RESELLER 🔥</p>
@@ -150,32 +162,54 @@
 <section id="admin" class="page" hidden>
   <h2>ADMIN DASHBOARD</h2>
   <div class="stats"><div class="stat">Customers<h2 id="tc">0</h2></div><div class="stat">Online<h2 id="oc">Demo</h2></div><div class="stat">Gaming Keys Sold<h2 id="ks">0</h2></div><div class="stat">Revenue<h2 id="rv">LKR 0</h2></div></div>
-  <div class="panel">
-    <h3>ADD PRODUCT</h3>
-    <input id="pn" placeholder="Product name - e.g. Free fire">
-    <input id="ptags" placeholder="Product Titles - e.g. ⚡ Fast Delivery, 🔥 Best Seller, ⭐ Premium">
-    <p style="font-size:12px;opacity:.8;">Titles කොමාවෙන් වෙන් කරලා දාන්න - නම යටින් Chips විදියට පේනවා</p>
-    <input id="pp" type="number" placeholder="Base Price LKR (optional if plans added)">
-    <textarea id="pd" placeholder="Description"></textarea>
-    <input id="pi" type="file" accept="image/*">
-    <p style="font-size:12px;opacity:.8;">Product Photo - Max 1MB</p>
-    <h3 style="margin-top:14px;">➕ ADD KEY PLANS - 1 Hour, 2 Hours වගේ</h3>
-    <div class="plan-add-row">
-      <input id="planLabel" placeholder="e.g. 1 Hour / 2 Hours / 1 Day">
-      <input id="planPrice" type="number" placeholder="Price LKR">
-    </div>
-    <button onclick="addTempPlan()">+ ADD PLAN TO PRODUCT</button>
-    <div id="tempPlans" class="plan-mini"></div>
-    <p style="font-size:12px;opacity:.8;">Example: 1 Hour - 350, 2 Hours - 500, 1 Day - 1200</p>
-    <label><input id="po" type="checkbox" checked> Online</label>
-    <label><input id="pu" type="checkbox"> Update / Disable buying</label>
-    <button class="main" onclick="addProduct()">ADD PRODUCT</button>
+
+  <div id="admin-store">
+    <div class="panel"><h3>STORE - ADDED PRODUCTS</h3><div id="ap"></div></div>
+    <div class="panel"><h3>CUSTOMERS</h3><div id="ac"></div></div>
   </div>
-  <div class="panel"><h3>PRODUCT MANAGEMENT</h3><div id="ap"></div></div>
-  <div class="panel"><h3>BANK DETAILS</h3><input id="bn" placeholder="Bank Name"><input id="ba" placeholder="Account Holder"><input id="bnum" placeholder="Account Number"><input id="bb" placeholder="Branch"><textarea id="bi" placeholder="Payment instructions"></textarea><button class="main" onclick="saveBank()">SAVE BANK DETAILS</button></div>
-  <div class="panel"><h3>ORDERS</h3><div id="ao"></div></div>
-  <div class="panel"><h3>CUSTOMERS</h3><div id="ac"></div></div>
-  <div class="panel"><h3>PROFILE</h3><div class="profile-top"><div class="profile-avatar-placeholder">A</div><p><b>ADMIN</b></p><p>tharakaprabodha999@gmail.com</p></div><button class="main logout-btn" onclick="logout()">LOGOUT</button></div>
+
+  <div id="admin-add" hidden>
+    <div class="panel">
+      <h3>ADD PRODUCT</h3>
+      <input id="pn" placeholder="Product name - e.g. Free fire">
+      <input id="ptags" placeholder="Product Titles - e.g. ⚡ Fast Delivery, 🔥 Best Seller, ⭐ Premium">
+      <p style="font-size:12px;opacity:.8;">Titles කොමාවෙන් වෙන් කරලා දාන්න - නම යටින් Chips විදියට පේනවා</p>
+      <input id="pp" type="number" placeholder="Base Price LKR (optional if plans added)">
+      <input id="pi" type="file" accept="image/*">
+      <p style="font-size:12px;opacity:.8;">Product Photo - Max 1MB</p>
+      <h3 style="margin-top:14px;">➕ ADD KEY PLANS - 1 Hour, 2 Hours වගේ</h3>
+      <div class="plan-add-row">
+        <input id="planLabel" placeholder="e.g. 1 Hour / 2 Hours / 1 Day">
+        <input id="planPrice" type="number" placeholder="Price LKR">
+      </div>
+      <button onclick="addTempPlan()">+ ADD PLAN TO PRODUCT</button>
+      <div id="tempPlans" class="plan-mini"></div>
+      <p style="font-size:12px;opacity:.8;">Example: 1 Hour - 350, 2 Hours - 500, 1 Day - 1200</p>
+      <label><input id="po" type="checkbox" checked> Online</label>
+      <label><input id="pu" type="checkbox"> Update / Disable buying</label>
+      <button class="main" onclick="addProduct()">ADD PRODUCT</button>
+    </div>
+  </div>
+
+  <div id="admin-orders" hidden>
+    <div class="panel"><h3>ORDERS</h3><div id="ao"></div></div>
+  </div>
+
+  <div id="admin-bank" hidden>
+    <div class="panel"><h3>BANK DETAILS</h3><input id="bn" placeholder="Bank Name"><input id="ba" placeholder="Account Holder"><input id="bnum" placeholder="Account Number"><input id="bb" placeholder="Branch"><textarea id="bi" placeholder="Payment instructions"></textarea><button class="main" onclick="saveBank()">SAVE BANK DETAILS</button></div>
+  </div>
+
+  <div id="admin-profile" hidden>
+    <div class="panel"><h3>PROFILE</h3><div class="profile-top"><div class="profile-avatar-placeholder">A</div><p><b>ADMIN</b></p><p>tharakaprabodha999@gmail.com</p></div><button class="main logout-btn" onclick="logout()">LOGOUT</button></div>
+  </div>
+
+  <nav class="bottom" id="adminBottom">
+    <button onclick="adminTab('admin-store')" id="btn-admin-store" class="active">STORE</button>
+    <button onclick="adminTab('admin-add')" id="btn-admin-add">PRODUCT ADD</button>
+    <button onclick="adminTab('admin-orders')" id="btn-admin-orders">ORDER</button>
+    <button onclick="adminTab('admin-bank')" id="btn-admin-bank">BANK</button>
+    <button onclick="adminTab('admin-profile')" id="btn-admin-profile">PROFILE</button>
+  </nav>
 </section>
 
 <section id="customer" class="page" hidden>
@@ -183,7 +217,14 @@
   <div id="shop"><input id="search" placeholder="Search products..." oninput="renderShop()"><div id="products" class="products"></div></div>
   <div id="buy" hidden><h3>MY ORDERS</h3><div id="myorders"></div></div>
   <div id="banktab" hidden><h3>BANK DETAILS</h3><div id="cb"></div></div>
-  <div id="profile" hidden><h3>PROFILE</h3><div class="profile-top"><div id="profileAvatarWrap"></div><div id="profileInfo"></div></div><input id="profileName" placeholder="Username"><input id="profilePhoto" type="file" accept="image/*"><button class="main" onclick="saveProfile()">SAVE PROFILE</button><input id="newPassword" type="password" placeholder="New password"><button class="main" onclick="changePassword()">CHANGE PASSWORD</button><button class="main logout-btn" onclick="logout()">LOGOUT</button></div>
+  <div id="profile" hidden>
+    <h3>PROFILE</h3>
+    <div class="profile-top"><div id="profileAvatarWrap"></div><p class="profile-hint">📷 Photo එක මාරු කරන්න රවුම Touch කරන්න</p><div id="profileInfo"></div></div>
+    <input id="profilePhoto" type="file" accept="image/*" hidden onchange="autoSaveProfilePhoto()">
+    <input id="profileName" placeholder="Username">
+    <button class="main" onclick="saveProfile()">SAVE PROFILE</button>
+    <input id="newPassword" type="password" placeholder="New password"><button class="main" onclick="changePassword()">CHANGE PASSWORD</button><button class="main logout-btn" onclick="logout()">LOGOUT</button>
+  </div>
   <nav class="bottom"><button onclick="tab('shop')">SHOP</button><button onclick="tab('buy')">BUY KEY</button><button onclick="tab('banktab')">BANK</button><button onclick="tab('profile')">PROFILE</button></nav>
 </section>
 
@@ -213,7 +254,7 @@
   const welcomeText = "Welcome srilanka free fire players 🇱🇰"; let wi = 0, wDel = false;
   setInterval(() => { const el = document.getElementById('welcomeType'); if (!el) return; if (!wDel) { wi++; el.textContent = welcomeText.slice(0, wi); if (wi >= welcomeText.length) wDel = true; } else { wi--; el.textContent = welcomeText.slice(0, wi); if (wi <= 0) wDel = false; } }, 90);
   const ADMIN_EMAIL = "tharakaprabodha999@gmail.com";
-  const ADMIN_PASSWORD = "Oliver@2006";
+  const ADMIN_PASSWORD = "PUT_YOUR_PASSWORD_HERE";
   let users = JSON.parse(localStorage.getItem("om_users") || "[]");
   let products = JSON.parse(localStorage.getItem("om_products") || "[]");
   let orders = JSON.parse(localStorage.getItem("om_orders") || "[]");
@@ -228,20 +269,21 @@
   function showNotice() { const n = document.getElementById("noticeBox"); if (n) n.style.display = "block"; }
   function authTab(t) { document.getElementById("login").hidden = t !== "login"; document.getElementById("signup").hidden = t !== "signup"; }
   function hidePages() { ["auth", "admin", "customer"].forEach(x => document.getElementById(x).hidden = true); }
+  function adminTab(id) { ["admin-store","admin-add","admin-orders","admin-bank","admin-profile"].forEach(x => { document.getElementById(x).hidden = x !== id; }); document.querySelectorAll("#adminBottom button").forEach(b => b.classList.remove("active")); const btn = document.getElementById("btn-"+id); if (btn) btn.classList.add("active"); if (id === "admin-store") renderAdmin(); if (id === "admin-orders") renderAdminOrders(); if (id === "admin-bank") { const b = bank || {}; document.getElementById("bn").value = b.name || ""; document.getElementById("ba").value = b.accountName || ""; document.getElementById("bnum").value = b.accountNumber || ""; document.getElementById("bb").value = b.branch || ""; document.getElementById("bi").value = b.instructions || ""; } }
   function login() { const email = document.getElementById("le").value.trim(); const pass = document.getElementById("lp").value; if (email === ADMIN_EMAIL && pass === ADMIN_PASSWORD) { session = { email, role: "admin" }; sessionStorage.setItem("om_session", JSON.stringify(session)); showAdmin(); return; } const u = users.find(x => x.email === email && x.password === pass); if (!u) { toast("Invalid login"); return; } session = { email, role: "customer" }; sessionStorage.setItem("om_session", JSON.stringify(session)); showCustomer(); }
   function signupUser() { const name = document.getElementById("sn").value.trim(); const email = document.getElementById("se").value.trim(); const pass = document.getElementById("sp").value; if (!name || !email || !pass) { toast("Fill all fields"); return; } if (pass.length < 6) { toast("Password minimum 6 characters"); return; } if (email === ADMIN_EMAIL || users.some(x => x.email === email)) { toast("Email unavailable"); return; } users.push({ name, email, password: pass, photo: "" }); save(); toast("Account created. Login now."); authTab("login"); }
-  function logout() { sessionStorage.removeItem("om_session"); session = null; hidePages(); document.getElementById("auth").hidden = false; showNotice(); }
-  function showAdmin() { hidePages(); document.getElementById("admin").hidden = false; hideNotice(); renderAdmin(); }
+  function logout() { sessionStorage.removeItem("om_session"); session = null; hidePages(); document.getElementById("auth").hidden = false; showNotice(); const sl = document.getElementById("slideshow"); if (sl) sl.style.display = "block"; }
+  function showAdmin() { hidePages(); document.getElementById("admin").hidden = false; hideNotice(); adminTab("admin-store"); renderAdmin(); }
   function showCustomer() { hidePages(); document.getElementById("customer").hidden = false; hideNotice(); renderShop(); renderOrders(); renderBank(); loadProfile(); }
   function customer() { return users.find(x => x.email === session?.email); }
   function renderTempPlans() { document.getElementById("tempPlans").innerHTML = tempPlans.map((pl,i) => `<span class="plan-chip">${esc(pl.label)} - <span>LKR ${pl.price}</span> <b onclick="removeTempPlan(${i})" style="cursor:pointer;color:#fff;">✕</b></span>`).join("") || "<span style='font-size:12px;opacity:.7;'>No plans yet - Add 1 Hour etc.</span>"; }
   function addTempPlan() { const label = document.getElementById("planLabel").value.trim(); const price = Number(document.getElementById("planPrice").value); if (!label || !price) { toast("Enter plan name + price"); return; } tempPlans.push({ id: Date.now().toString()+Math.random(), label, price }); document.getElementById("planLabel").value=""; document.getElementById("planPrice").value=""; renderTempPlans(); }
   function removeTempPlan(i) { tempPlans.splice(i,1); renderTempPlans(); }
   function getPlans(p) { if (p.plans && p.plans.length) return p.plans; return [{ id: "default", label: p.name, price: p.price }]; }
-  function getTags(p) { if (p.tags && p.tags.length) return p.tags; if (!p.desc) return []; return []; }
+  function getTags(p) { if (p.tags && p.tags.length) return p.tags; return []; }
   function tagsHTML(p) { const tags = getTags(p); if (!tags.length) return ""; return `<div class="tag-list">${tags.map(t => `<span class="tag-chip">${esc(t)}</span>`).join("")}</div>`; }
   async function addProduct() {
-    const name = document.getElementById("pn").value.trim(); const price = Number(document.getElementById("pp").value) || 0; const desc = document.getElementById("pd").value; const f = document.getElementById("pi").files[0];
+    const name = document.getElementById("pn").value.trim(); const price = Number(document.getElementById("pp").value) || 0; const f = document.getElementById("pi").files[0];
     const tagsRaw = document.getElementById("ptags").value.trim();
     const tags = tagsRaw ? tagsRaw.split(",").map(s => s.trim()).filter(Boolean) : [];
     if (!name) { toast("Enter product name"); return; }
@@ -249,9 +291,9 @@
     let image = ""; if (f) { if (f.size > 1000000) { toast("Image limit 1MB"); return; } image = await read(f); }
     let plans = [...tempPlans];
     if (plans.length === 0 && price) plans = [{ id: Date.now().toString(), label: "1 Key", price }];
-    products.push({ id: Date.now().toString(), name, tags, price: plans[0]?.price || price, desc, image, online: document.getElementById("po").checked, update: document.getElementById("pu").checked, plans });
-    tempPlans = []; renderTempPlans(); document.getElementById("pn").value=""; document.getElementById("ptags").value=""; document.getElementById("pp").value=""; document.getElementById("pd").value="";
-    save(); renderAdmin(); renderShop(); toast("Product + Titles added");
+    products.push({ id: Date.now().toString(), name, tags, price: plans[0]?.price || price, desc: "", image, online: document.getElementById("po").checked, update: document.getElementById("pu").checked, plans });
+    tempPlans = []; renderTempPlans(); document.getElementById("pn").value=""; document.getElementById("ptags").value=""; document.getElementById("pp").value="";
+    save(); renderAdmin(); renderShop(); toast("Product + Titles added"); adminTab("admin-store");
   }
   function delProduct(id) { products = products.filter(p => p.id !== id); save(); renderAdmin(); renderShop(); }
   function toggleOnline(id) { const p = products.find(x => x.id === id); if (!p) return; p.online = !p.online; save(); renderAdmin(); renderShop(); }
@@ -260,7 +302,7 @@
     document.getElementById("tc").textContent = users.length; document.getElementById("oc").textContent = "Demo";
     document.getElementById("ks").textContent = orders.filter(x => x.status === "Delivered").length;
     document.getElementById("rv").textContent = "LKR " + orders.filter(x => x.status === "Delivered").reduce((a, x) => a + x.price, 0);
-    document.getElementById("ap").innerHTML = products.map(p => `<div class="card">${p.image ? `<img src="${p.image}" class="receiptImage">` : ""}<h3>${esc(p.name)}</h3>${tagsHTML(p)}<p>${esc(p.desc)}</p><div class="plan-mini">${getPlans(p).map(pl => `<span class="plan-chip">${esc(pl.label)} - <span>LKR ${pl.price}</span></span>`).join("")}</div><p>${p.online ? "ONLINE" : "OFFLINE"} | ${p.update ? "UPDATE" : "NORMAL"}</p><button onclick="toggleOnline('${p.id}')">Toggle Online</button><button onclick="toggleUpdate('${p.id}')">Toggle Update</button><button onclick="delProduct('${p.id}')">DELETE</button></div>`).join("");
+    document.getElementById("ap").innerHTML = products.map(p => `<div class="card">${p.image ? `<img src="${p.image}" class="receiptImage">` : ""}<h3>${esc(p.name)}</h3>${tagsHTML(p)}<div class="plan-mini">${getPlans(p).map(pl => `<span class="plan-chip">${esc(pl.label)} - <span>LKR ${pl.price}</span></span>`).join("")}</div><p>${p.online ? "ONLINE" : "OFFLINE"} | ${p.update ? "UPDATE" : "NORMAL"}</p><button onclick="toggleOnline('${p.id}')">Toggle Online</button><button onclick="toggleUpdate('${p.id}')">Toggle Update</button><button onclick="delProduct('${p.id}')">DELETE</button></div>`).join("");
     renderAdminOrders();
     document.getElementById("ac").innerHTML = users.map(u => `<div class="card"><p>${esc(u.name)}</p><p>${esc(u.email)}</p><p>Orders: ${orders.filter(o => o.email === u.email).length}</p></div>`).join("");
   }
@@ -272,7 +314,7 @@
         <div style="position:relative;">${p.image ? `<img src="${p.image}">` : `<div style="height:220px;background:#111;border-radius:18px;"></div>`}
           <div class="product-badges">${p.online ? `<span class="badge-online">● ONLINE</span>` : ""}${p.update ? `<span class="badge-update"><span class="gear">⚙️</span> UPDATE</span>` : ""}</div>
         </div>
-        <h3>${esc(p.name)}</h3>${tagsHTML(p)}<p>${esc(p.desc)}</p>
+        <h3>${esc(p.name)}</h3>${tagsHTML(p)}
         ${isOpen ? `<div class="purchase-header">PURCHASE KEY 🔑</div><div class="plan-list">${plans.map(pl => { const qty = qtyMap[p.id+"_"+pl.id] || 1; return `<div class="plan-row"><div class="plan-left"><b>${esc(pl.label)}</b><span>LKR ${pl.price} ${qty>1 ? `x ${qty} = LKR ${pl.price*qty}` : ""}</span></div><div style="display:flex;gap:8px;align-items:center;"><div class="qty-box"><button class="qty-btn" onclick="changeQty('${p.id}','${pl.id}',-1)">−</button><span class="qty-num">${qty}</span><button class="qty-btn" onclick="changeQty('${p.id}','${pl.id}',1)">+</button></div><button class="get-btn" onclick="getPlan('${p.id}','${pl.id}')">GET</button></div></div>`; }).join("")}</div>` : ``}
         <button class="main purchase-btn ${isOpen ? "close-btn" : ""}" ${!canBuy ? "disabled" : ""} onclick="togglePurchase('${p.id}')">${!canBuy ? "UNAVAILABLE" : (isOpen ? "CLOSE ▲" : "PURCHASE KEY 🔑")}</button>
       </div>`;
@@ -303,10 +345,28 @@
   function saveBank() { bank = { name: document.getElementById("bn").value, accountName: document.getElementById("ba").value, accountNumber: document.getElementById("bnum").value, branch: document.getElementById("bb").value, instructions: document.getElementById("bi").value }; save(); renderBank(); renderAdmin(); toast("Bank saved"); }
   function bankHTML() { return `<div class="card"><h3>${esc(bank.name || "Bank not configured")}</h3><p>${esc(bank.accountName || "")}</p><p>${esc(bank.accountNumber || "")}</p><p>${esc(bank.branch || "")}</p><p>${esc(bank.instructions || "")}</p></div>`; }
   function renderBank() { document.getElementById("cb").innerHTML = bankHTML(); }
-  function loadProfile() { const u = customer(); if (!u) return; document.getElementById("profileName").value = u.name || ""; const wrap = document.getElementById("profileAvatarWrap"); if (u.photo) { wrap.innerHTML = `<img src="${u.photo}" class="profile-avatar" alt="Profile">`; } else { const firstLetter = (u.name || "U").charAt(0).toUpperCase(); wrap.innerHTML = `<div class="profile-avatar-placeholder">${firstLetter}</div>`; } document.getElementById("profileInfo").innerHTML = `<p><b>${esc(u.name || "")}</b></p><p>${esc(u.email)}</p>`; }
+  function loadProfile() {
+    const u = customer(); if (!u) return;
+    document.getElementById("profileName").value = u.name || "";
+    const wrap = document.getElementById("profileAvatarWrap");
+    if (u.photo) { wrap.innerHTML = `<div class="profile-avatar-wrap" onclick="document.getElementById('profilePhoto').click()"><img src="${u.photo}" class="profile-avatar" alt="Profile"></div>`; }
+    else { const firstLetter = (u.name || "U").charAt(0).toUpperCase(); wrap.innerHTML = `<div class="profile-avatar-wrap" onclick="document.getElementById('profilePhoto').click()"><div class="profile-avatar-placeholder">${firstLetter}</div></div>`; }
+    document.getElementById("profileInfo").innerHTML = `<p><b>${esc(u.name || "")}</b></p><p>${esc(u.email)}</p>`;
+  }
+  async function autoSaveProfilePhoto() {
+    const u = customer(); if (!u) return;
+    const f = document.getElementById("profilePhoto").files[0]; if (!f) return;
+    if (f.size > 1000000) { toast("Image limit 1MB"); return; }
+    u.photo = await read(f); save(); loadProfile(); toast("Profile photo updated 📷");
+  }
   async function saveProfile() { const u = customer(); if (!u) return; u.name = document.getElementById("profileName").value; const f = document.getElementById("profilePhoto").files[0]; if (f) { if (f.size > 1000000) { toast("Image limit 1MB"); return; } u.photo = await read(f); } save(); loadProfile(); toast("Profile saved"); }
   function changePassword() { const u = customer(); if (!u) return; const p = document.getElementById("newPassword").value; if (p.length < 6) { toast("Minimum 6 characters"); return; } u.password = p; save(); toast("Demo password changed"); }
-  function tab(id) { ["shop", "buy", "banktab", "profile"].forEach(x => { document.getElementById(x).hidden = x !== id; }); if (id === "shop") renderShop(); if (id === "buy") renderOrders(); if (id === "banktab") renderBank(); if (id === "profile") loadProfile(); }
+  function tab(id) {
+    ["shop", "buy", "banktab", "profile"].forEach(x => { document.getElementById(x).hidden = x !== id; });
+    const sl = document.getElementById("slideshow");
+    if (sl) sl.style.display = (id === "profile") ? "none" : "block";
+    if (id === "shop") renderShop(); if (id === "buy") renderOrders(); if (id === "banktab") renderBank(); if (id === "profile") loadProfile();
+  }
   renderTempPlans();
   if (session) { hideNotice(); if (session.role === "admin") showAdmin(); else showCustomer(); } else { document.getElementById("auth").hidden = false; showNotice(); }
   setInterval(() => { if (session?.role === "customer" && !document.getElementById("buy").hidden) renderOrders(); }, 1000);
