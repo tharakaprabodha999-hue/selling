@@ -295,7 +295,15 @@
     if (isSaving) return;
     try {
       const res = await fetch(FIREBASE_URL + "?t=" + Date.now());
-      const data = await res.json();
+            const data = await res.json();
+      if (!data) {
+        // Firebase හිස් නම් - අලුතෙන් හදනවා
+        cloudOK = true;
+        document.getElementById("cloudStatus").textContent = "Connected ● LIVE 1s";
+        await save();
+        renderGuestShop();
+        return;
+      }
       if (data) {
         if (data.users) users = data.users;
         if (data.products) products = data.products.filter(p => !(data.deletedIds||[]).includes(p.id));
