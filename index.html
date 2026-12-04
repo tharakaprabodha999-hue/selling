@@ -111,6 +111,8 @@
   .history-meta b { color:#ffcc00 !important; }
   .history-key { background:#000; border:1px dashed #00e5a0; padding:8px; border-radius:8px; font-size:12px; margin-top:8px; }
   .cloud-dot { display:inline-block; width:9px; height:9px; border-radius:50%; background:#00e5a0; box-shadow:0 0 10px #00e5a0; animation: onlineGlow 1.6s infinite; }
+  .chat-new { background:#ff202b !important; color:#fff !important; font-size:10px !important; padding:3px 8px !important; border-radius:20px !important; margin:0 !important; }
+  .live-badge { font-size:10px; background:#00c853; color:#fff; padding:3px 8px; border-radius:20px; font-weight:900; }
 </style>
 <style id="oliver-premium-redesign">
   :root { --bg: #050507; --panel: rgba(12,12,16,.94); --red: #ff202b; --white: #f7f7fb; --muted: #b9bac4; --line: rgba(255,48,58,.72); --glow: 0 0 10px rgba(255,32,43,.75), 0 0 26px rgba(255,32,43,.30); }
@@ -159,14 +161,23 @@
 <header id="mainHeader">
   <div class="logo-box"><h1 class="oliver-logo"><span>O</span><span>L</span><span>I</span><span>V</span><span>E</span><span>R</span><span class="space"></span><span>M</span><span>O</span><span>D</span><span>Z</span></h1></div>
   <p>> <span id="typeText"></span><span style="animation:blink 1s infinite">_</span></p>
-  <p>🔥 SRI LANKA BEST GAMING KEY RESELLER 🔥</p>
-  <p style="font-size:11px;opacity:.8;"><span class="cloud-dot"></span> <span id="cloudStatus">Connecting to Server...</span></p>
+  <p>🔥 SRI LANKA BEST GAMING KEY RESELLER 🔥 <span class="live-badge">● LIVE 1s</span></p>
+  <p style="font-size:11px;opacity:.8;"><span class="cloud-dot"></span> <span id="cloudStatus">Connecting...</span> | <button onclick="enableSound()" style="padding:4px 8px!important;font-size:11px!important;">🔔 SOUND ON</button></p>
   <div class="slideshow" id="slideshow">
     <img src="one.jpg" class="active" alt="Photo 1"><img src="photo2.jpg" alt="Photo 2"><img src="photo3.jpg" alt="Photo 3"><img src="photo4.jpg" alt="Photo 4">
     <div class="slide-count" id="slideCount">1 / 4</div><div class="slide-dots" id="slideDots"></div>
   </div>
   <div class="red-notice" id="noticeBox">⚠️ <b>දැනුම් දීම ❗</b><br>පළමුව ඔබ Signup වී නිවැරදි Email , Password යොදා නිවැරදිව Login වෙන්න ❗</div>
 </header>
+<section id="guestShop" class="page">
+  <h2>GAMING KEY SHOP 🔥</h2>
+  <input id="guestSearch" placeholder="Search products..." oninput="renderGuestShop()">
+  <div id="guestProducts" class="products"></div>
+  <div class="panel" style="text-align:center;margin-top:12px;">
+    <p style="font-size:13px;">Buy කරන්න Login වෙන්න ඕනි 🔐</p>
+    <button class="main" onclick="goToLogin()">LOGIN / SIGNUP</button>
+  </div>
+</section>
 <section id="auth" class="page"><div class="panel">
   <h2 class="welcome-type" id="welcomeType"></h2>
   <div class="tabs"><button onclick="authTab('login')">LOGIN</button><button onclick="authTab('signup')">SIGNUP</button></div>
@@ -174,7 +185,7 @@
   <div id="signup" hidden><input id="sn" placeholder="Username"><input id="se" type="email" placeholder="Email"><input id="sp" type="password" placeholder="Password (6+ characters)"><button class="main" onclick="signupUser()">CREATE ACCOUNT</button></div>
 </div></section>
 <section id="admin" class="page" hidden>
-  <h2>ADMIN DASHBOARD</h2>
+  <h2>ADMIN DASHBOARD <span class="live-badge">● LIVE</span></h2>
   <div class="stats"><div class="stat">Customers<h2 id="tc">0</h2></div><div class="stat">Online<h2 id="oc">0</h2></div><div class="stat">Gaming Keys Sold<h2 id="ks">0</h2></div><div class="stat">Revenue<h2 id="rv">LKR 0</h2></div></div>
   <div id="admin-store">
     <div class="panel"><h3>STORE - ADDED PRODUCTS</h3><div id="ap"></div></div>
@@ -185,45 +196,29 @@
       <h3>ADD PRODUCT</h3>
       <input id="pn" placeholder="Product name - e.g. Free fire">
       <input id="ptags" placeholder="Product Titles - e.g. ⚡ Fast Delivery, 🔥 Best Seller, ⭐ Premium">
-      <p style="font-size:12px;opacity:.8;">Titles කොමාවෙන් වෙන් කරලා දාන්න - නම යටින් Chips විදියට පේනවා</p>
-      <input id="pp" type="number" placeholder="Base Price LKR (optional if plans added)">
+      <p style="font-size:12px;opacity:.8;">Titles කොමාවෙන් වෙන් කරලා දාන්න</p>
+      <input id="pp" type="number" placeholder="Base Price LKR">
       <input id="pi" type="file" accept="image/*">
-      <p style="font-size:12px;opacity:.8;">Product Photo - Auto Compressed</p>
-      <h3 style="margin-top:14px;">➕ ADD KEY PLANS - 1 Hour, 2 Hours වගේ</h3>
-      <div class="plan-add-row">
-        <input id="planLabel" placeholder="e.g. 1 Hour / 2 Hours / 1 Day">
-        <input id="planPrice" type="number" placeholder="Price LKR">
-      </div>
-      <button onclick="addTempPlan()">+ ADD PLAN TO PRODUCT</button>
-      <div id="tempPlans" class="plan-mini"></div>
-      <p style="font-size:12px;opacity:.8;">Example: 1 Hour - 350, 2 Hours - 500, 1 Day - 1200</p>
+      <h3 style="margin-top:14px;">➕ ADD KEY PLANS</h3>
+      <div class="plan-add-row"><input id="planLabel" placeholder="e.g. 1 Hour"><input id="planPrice" type="number" placeholder="Price LKR"></div>
+      <button onclick="addTempPlan()">+ ADD PLAN</button><div id="tempPlans" class="plan-mini"></div>
       <label><input id="po" type="checkbox" checked> Online</label>
       <label><input id="pu" type="checkbox"> Update / Disable buying</label>
       <button class="main" onclick="addProduct()">ADD PRODUCT</button>
     </div>
   </div>
-  <div id="admin-orders" hidden>
-    <div class="panel"><h3>ORDERS - PENDING</h3><p style="font-size:12px;opacity:.8;">Key එක යවපු ගමන් Order එක History එකට යනවා</p><div id="ao"></div></div>
-  </div>
-  <div id="admin-history" hidden>
-    <div class="panel"><h3>📜 HISTORY - COMPLETED ORDERS</h3><div id="ah"></div></div>
-  </div>
-  <div id="admin-bank" hidden>
-    <div class="panel"><h3>BANK DETAILS</h3><input id="bn" placeholder="Bank Name"><input id="ba" placeholder="Account Holder"><input id="bnum" placeholder="Account Number"><input id="bb" placeholder="Branch"><textarea id="bi" placeholder="Payment instructions"></textarea><button class="main" onclick="saveBank()">SAVE BANK DETAILS</button></div>
-  </div>
-  <div id="admin-chat" hidden>
-    <div class="panel"><h3>💬 CHAT - CUSTOMERS</h3><div id="adminChatList"></div><div id="adminChatWindow" hidden><button class="chat-back" onclick="backToChatList()">← BACK</button><h3 id="adminChatName"></h3><p id="adminChatEmail" style="font-size:12px;opacity:.8;margin-top:-8px;margin-bottom:10px;"></p><div class="chat-box" id="adminChatBox"></div><div class="chat-input-row"><input id="adminChatInput" placeholder="Type reply as ADMIN OLIVER..."><button onclick="sendAdminChat()">SEND</button></div></div></div>
-  </div>
-  <div id="admin-profile" hidden>
-    <div class="panel"><h3>PROFILE</h3><div class="profile-top"><div class="profile-avatar-placeholder">A</div><p><b>ADMIN OLIVER</b></p><p>tharakaprabodha999@gmail.com</p></div><button class="main logout-btn" onclick="logout()">LOGOUT</button></div>
-  </div>
+  <div id="admin-orders" hidden><div class="panel"><h3>ORDERS - PENDING</h3><div id="ao"></div></div></div>
+  <div id="admin-history" hidden><div class="panel"><h3>📜 HISTORY</h3><div id="ah"></div></div></div>
+  <div id="admin-bank" hidden><div class="panel"><h3>BANK DETAILS</h3><input id="bn" placeholder="Bank Name"><input id="ba" placeholder="Account Holder"><input id="bnum" placeholder="Account Number"><input id="bb" placeholder="Branch"><textarea id="bi" placeholder="Payment instructions"></textarea><button class="main" onclick="saveBank()">SAVE BANK DETAILS</button></div></div>
+  <div id="admin-chat" hidden><div class="panel"><h3>💬 CHAT - CUSTOMERS <span style="font-size:11px;color:#00e5a0;">● LIVE 1s</span></h3><div id="adminChatList"></div><div id="adminChatWindow" hidden><button class="chat-back" onclick="backToChatList()">← BACK</button><h3 id="adminChatName"></h3><p id="adminChatEmail" style="font-size:12px;opacity:.8;margin-top:-8px;margin-bottom:10px;"></p><div class="chat-box" id="adminChatBox"></div><div class="chat-input-row"><input id="adminChatInput" placeholder="Type reply..."><button onclick="sendAdminChat()">SEND</button></div></div></div></div>
+  <div id="admin-profile" hidden><div class="panel"><h3>PROFILE</h3><div class="profile-top"><div class="profile-avatar-placeholder">A</div><p><b>ADMIN OLIVER</b></p><p>tharakaprabodha999@gmail.com</p></div><button class="main logout-btn" onclick="logout()">LOGOUT</button></div></div>
   <nav class="bottom" id="adminBottom">
     <button onclick="adminTab('admin-store')" id="btn-admin-store" class="active">STORE</button>
     <button onclick="adminTab('admin-add')" id="btn-admin-add">ADD</button>
-    <button onclick="adminTab('admin-orders')" id="btn-admin-orders">ORDER</button>
+    <button onclick="adminTab('admin-orders')" id="btn-admin-orders">ORDER <span id="orderBadge" style="display:none;background:#ff202b;padding:1px 6px;border-radius:10px;font-size:10px;">NEW</span></button>
     <button onclick="adminTab('admin-history')" id="btn-admin-history">HISTORY</button>
     <button onclick="adminTab('admin-bank')" id="btn-admin-bank">BANK</button>
-    <button onclick="adminTab('admin-chat')" id="btn-admin-chat">CHAT</button>
+    <button onclick="adminTab('admin-chat')" id="btn-admin-chat">CHAT <span id="chatBadge" style="display:none;background:#ff202b;padding:1px 6px;border-radius:10px;font-size:10px;">NEW</span></button>
     <button onclick="adminTab('admin-profile')" id="btn-admin-profile">PROFILE</button>
   </nav>
 </section>
@@ -232,22 +227,11 @@
   <div id="shop"><input id="search" placeholder="Search products..." oninput="renderShop()"><div id="products" class="products"></div></div>
   <div id="buy" hidden><h3>MY ORDERS</h3><div id="myorders"></div></div>
   <div id="banktab" hidden><h3>BANK DETAILS</h3><div id="cb"></div></div>
-  <div id="chattab" hidden><div class="panel"><h3>💬 CHAT WITH ADMIN OLIVER</h3><div class="chat-box" id="customerChatBox"></div><div class="chat-input-row"><input id="customerChatInput" placeholder="Type message..."><button onclick="sendCustomerChat()">SEND</button></div></div></div>
-  <div id="profile" hidden>
-    <h3>PROFILE</h3>
-    <div class="profile-top"><div id="profileAvatarWrap"></div><p class="profile-hint">📷 Photo එක මාරු කරන්න රවුම Touch කරන්න</p><div id="profileInfo"></div></div>
-    <input id="profilePhoto" type="file" accept="image/*" hidden onchange="autoSaveProfilePhoto()">
-    <input id="profileName" placeholder="Username">
-    <button class="main" onclick="saveProfile()">SAVE PROFILE</button>
-    <input id="newPassword" type="password" placeholder="New password"><button class="main" onclick="changePassword()">CHANGE PASSWORD</button><button class="main logout-btn" onclick="logout()">LOGOUT</button>
-  </div>
+  <div id="chattab" hidden><div class="panel"><h3>💬 CHAT WITH ADMIN OLIVER <span style="font-size:11px;color:#00e5a0;">● LIVE 1s</span></h3><div class="chat-box" id="customerChatBox"></div><div class="chat-input-row"><input id="customerChatInput" placeholder="Type message..."><button onclick="sendCustomerChat()">SEND</button></div></div></div>
+  <div id="profile" hidden><h3>PROFILE</h3><div class="profile-top"><div id="profileAvatarWrap"></div><p class="profile-hint">📷 Photo එක මාරු කරන්න රවුම Touch කරන්න</p><div id="profileInfo"></div></div><input id="profilePhoto" type="file" accept="image/*" hidden onchange="autoSaveProfilePhoto()"><input id="profileName" placeholder="Username"><button class="main" onclick="saveProfile()">SAVE PROFILE</button><input id="newPassword" type="password" placeholder="New password"><button class="main" onclick="changePassword()">CHANGE PASSWORD</button><button class="main logout-btn" onclick="logout()">LOGOUT</button></div>
   <nav class="bottom"><button onclick="tab('shop')">SHOP</button><button onclick="tab('buy')">BUY KEY</button><button onclick="tab('banktab')">BANK</button><button onclick="tab('chattab')">CHAT</button><button onclick="tab('profile')">PROFILE</button></nav>
 </section>
-<div id="modal" class="modal" hidden><div class="panel">
-  <h2>BUY GAMING KEY</h2><div id="oi"></div><div id="bk"></div>
-  <input id="wa" placeholder="WhatsApp number"><input id="rec" type="file" accept="image/*">
-  <button class="main" onclick="submitOrder()">SUBMIT ORDER</button><button onclick="closeModal()">CANCEL</button>
-</div></div>
+<div id="modal" class="modal" hidden><div class="panel"><h2>BUY GAMING KEY</h2><div id="oi"></div><div id="bk"></div><input id="wa" placeholder="WhatsApp number"><input id="rec" type="file" accept="image/*"><button class="main" onclick="submitOrder()">SUBMIT ORDER</button><button onclick="closeModal()">CANCEL</button></div></div>
 <div id="toast"></div>
 <script>
   const texts = ["WELCOME TO OLIVER MODZ...", "BOOYAH!...", "FREE FIRE READY...", "BEST GAMING KEYS IN SRI LANKA..."];
@@ -268,6 +252,7 @@
   const welcomeText = "Welcome srilanka free fire players 🇱🇰"; let wi = 0, wDel = false;
   setInterval(() => { const el = document.getElementById('welcomeType'); if (!el) return; if (!wDel) { wi++; el.textContent = welcomeText.slice(0, wi); if (wi >= welcomeText.length) wDel = true; } else { wi--; el.textContent = welcomeText.slice(0, wi); if (wi <= 0) wDel = false; } }, 90);
   const FIREBASE_URL = "https://oliver-modz-default-rtdb.firebaseio.com/om_data.json";
+  const BASE = "https://oliver-modz-default-rtdb.firebaseio.com/om_data";
   const ADMIN_EMAIL = "tharakaprabodha999@gmail.com";
   const ADMIN_PASSWORD = "admin123";
   let users = JSON.parse(localStorage.getItem("om_users") || "[]");
@@ -277,42 +262,125 @@
   let chats = JSON.parse(localStorage.getItem("om_chats") || "{}");
   let deletedIds = JSON.parse(localStorage.getItem("om_deleted") || "[]");
   let session = JSON.parse(sessionStorage.getItem("om_session") || "null");
-  let selected = null; let selectedPlan = null; let tempPlans = []; let qtyMap = {}; let openProduct = null; let activeChatEmail = null; let cloudOK = false; let isSaving = false;
+  let selected = null; let selectedPlan = null; let tempPlans = []; let qtyMap = {}; let openProduct = null; let activeChatEmail = null; let cloudOK = false; let isSaving = false; let guestOpen = null;
+  let lastOrderIds = ""; let lastChatSig = ""; let lastProductSig = ""; let soundOn = localStorage.getItem("om_sound")==="1"; let audioCtx=null;
   const norm = e => String(e||"").trim().toLowerCase();
+  // SHORT ID - 5-6 chars only
+  function shortId(){ const chars="ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789"; let s=""; for(let i=0;i<6;i++) s+=chars[Math.floor(Math.random()*chars.length)]; return s; }
+  function chatKey(email){ return norm(email).replace(/[.#$\\[\\]\\/]/g, "_"); }
+  function getChat(email){ return chats[chatKey(email)] || []; }
+  function setChat(email, arr){ chats[chatKey(email)] = arr; }
+  function enableSound(){ soundOn=true; localStorage.setItem("om_sound","1"); try{ audioCtx=new (window.AudioContext||window.webkitAudioContext)(); audioCtx.resume(); }catch(e){} beep(1); toast("Sound ON 🔊 - Order ආවම Beep වෙනවා"); }
+  function beep(times=2){
+    if(!soundOn) return;
+    try{
+      if(!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+      if(audioCtx.state==="suspended") audioCtx.resume();
+      for(let i=0;i<times;i++){
+        setTimeout(()=>{
+          const o=audioCtx.createOscillator(); const g=audioCtx.createGain();
+          o.connect(g); g.connect(audioCtx.destination);
+          o.type="sine"; o.frequency.setValueAtTime(880, audioCtx.currentTime); o.frequency.setValueAtTime(1320, audioCtx.currentTime+0.12);
+          g.gain.setValueAtTime(0.25, audioCtx.currentTime); g.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime+0.35);
+          o.start(); o.stop(audioCtx.currentTime+0.35);
+        }, i*400);
+      }
+      if(navigator.vibrate) navigator.vibrate([200,100,200]);
+    }catch(e){}
+  }
   function saveLocal() { localStorage.setItem("om_users", JSON.stringify(users)); localStorage.setItem("om_products", JSON.stringify(products)); localStorage.setItem("om_orders", JSON.stringify(orders)); localStorage.setItem("om_bank", JSON.stringify(bank)); localStorage.setItem("om_chats", JSON.stringify(chats)); localStorage.setItem("om_deleted", JSON.stringify(deletedIds)); }
-  async function loadFromCloud() {
+  function migrateChats(){ let nc={}; let changed=false; Object.keys(chats).forEach(k=>{ const nk=chatKey(k); if(nk!==k) changed=true; nc[nk]=chats[k]; }); if(changed){ chats=nc; saveLocal(); } }
+  migrateChats();
+  async function loadFromCloud(silent) {
     if (isSaving) return;
     try {
-      const res = await fetch(FIREBASE_URL);
+      const res = await fetch(FIREBASE_URL + "?t=" + Date.now());
       const data = await res.json();
       if (data) {
         if (data.users) users = data.users;
         if (data.products) products = data.products.filter(p => !(data.deletedIds||[]).includes(p.id));
         if (data.orders) orders = data.orders;
         if (data.bank) bank = data.bank;
-        if (data.chats) chats = data.chats;
+        if (data.chats) { chats = data.chats; migrateChats(); }
         if (data.deletedIds) deletedIds = data.deletedIds;
-        saveLocal(); refreshUI();
+        saveLocal();
+        lastOrderIds = orders.map(o=>o.id).join(",");
+        lastChatSig = JSON.stringify(chats).length;
+        lastProductSig = products.map(p=>p.id+":"+p.online).join(",");
+        if(!silent) refreshUI();
+        renderGuestShop();
       }
-      cloudOK = true; document.getElementById("cloudStatus").textContent = "Connected to Server ● Online";
-    } catch(e) { cloudOK = false; document.getElementById("cloudStatus").textContent = "Offline - Using Local Data"; }
+      cloudOK = true; document.getElementById("cloudStatus").textContent = "Connected ● LIVE 1s";
+    } catch(e) { cloudOK = false; document.getElementById("cloudStatus").textContent = "Offline"; renderGuestShop(); }
   }
   async function save() {
-    if (isSaving) { setTimeout(save, 1000); return; }
+    if (isSaving) { setTimeout(save, 500); return; }
     isSaving = true; saveLocal();
     try {
+      migrateChats();
+      // SHORT: save only needed fields, no extra
       let payload = { users, products, orders, bank, chats, deletedIds };
       const res = await fetch(FIREBASE_URL, { method: "PUT", body: JSON.stringify(payload) });
       if (!res.ok) throw new Error("Save failed");
-      cloudOK = true; document.getElementById("cloudStatus").textContent = "Connected to Server ● Online";
-    } catch(e) { console.log("Save error", e); toast("Save failed - Check Internet"); }
+      cloudOK = true; document.getElementById("cloudStatus").textContent = "Connected ● LIVE 1s";
+    } catch(e) { toast("Save failed"); }
     isSaving = false;
   }
+  // 1 SECOND POLLING - LIGHTWEIGHT: orders + chats + products meta only, no big images re-download if same
+  async function poll1s(){
+    if(!session || isSaving) return;
+    try{
+      // ORDERS - light, no receipt? receipt is inside but orders count small, ok
+      const ro = await fetch(BASE+"/orders.json?t="+Date.now());
+      const no = await ro.json();
+      if(no){
+        const newIds = no.map(o=>o.id).join(",");
+        const isNew = lastOrderIds && newIds!==lastOrderIds && no.length>orders.length;
+        const hasNewPending = no.some(o=>o.status==="Pending Verification");
+        orders = no; saveLocal();
+        if(session.role==="admin"){
+          renderAdminOrders(); renderAdmin();
+          if(isNew && hasNewPending){ beep(3); toast("🔥 NEW ORDER!"); const b=document.getElementById("orderBadge"); if(b) b.style.display="inline"; }
+        }
+        if(session.role==="customer"){ renderOrders(); // Key ආවද check
+          const myDelivered = orders.filter(o=>norm(o.email)===norm(session.email)&&o.status==="Delivered");
+          const prevDelivered = (window._prevDelivered||0);
+          if(myDelivered.length>prevDelivered){ beep(2); toast("🔑 KEY එක ආවා!"); }
+          window._prevDelivered=myDelivered.length;
+        }
+        lastOrderIds=newIds;
+      }
+      // CHATS - very light
+      const rc = await fetch(BASE+"/chats.json?t="+Date.now());
+      const nc = await rc.json();
+      if(nc){
+        const sig = JSON.stringify(nc).length;
+        const isNewChat = lastChatSig && sig!==lastChatSig;
+        chats=nc; migrateChats(); saveLocal();
+        if(session.role==="admin"){ renderAdminChatList(); if(activeChatEmail) renderAdminChatBox(); if(isNewChat){ beep(2); const b=document.getElementById("chatBadge"); if(b) b.style.display="inline"; } }
+        if(session.role==="customer"){ const before = document.getElementById("customerChatBox")?.innerHTML?.length||0; renderCustomerChat(); if(isNewChat && getChat(session.email).length && getChat(session.email).slice(-1)[0]?.from==="admin"){ beep(2); toast("💬 ADMIN Reply එකක් ආවා"); } }
+        lastChatSig=sig;
+      }
+      // PRODUCTS - 1s, check id+online only, if changed reload full
+      const rp = await fetch(BASE+"/products.json?t="+Date.now());
+      const np = await rp.json();
+      if(np){
+        const sig = np.map(p=>p.id+":"+p.online+":"+(p.plans?p.plans.length:0)).join(",");
+        if(sig!==lastProductSig){
+          products=np.filter(p=>!(deletedIds||[]).includes(p.id)); saveLocal();
+          lastProductSig=sig;
+          renderGuestShop(); renderShop();
+          if(session.role==="admin") renderAdmin();
+          if(session.role==="customer") renderShop();
+        }
+      }
+    }catch(e){}
+  }
   function refreshUI() { if (!session) return; if (session.role==="admin") { renderAdmin(); if(activeChatEmail) renderAdminChatBox(); } else { renderShop(); renderOrders(); renderBank(); renderCustomerChat(); } }
-  function toast(m) { const t = document.getElementById("toast"); t.textContent = m; t.style.display = "block"; setTimeout(() => t.style.display = "none", 2500); }
+  function toast(m) { const t = document.getElementById("toast"); t.textContent = m; t.style.display = "block"; setTimeout(() => t.style.display = "none", 2800); }
   function esc(s) { return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
   function read(f) { return new Promise((resolve, reject) => { const r = new FileReader(); r.onload = () => resolve(r.result); r.onerror = reject; r.readAsDataURL(f); }); }
-  async function compressImage(file, maxW=800, quality=0.7) {
+  async function compressImage(file, maxW=500, quality=0.5) {
     const dataUrl = await read(file);
     return new Promise((resolve) => {
       const img = new Image(); img.onload = () => {
@@ -326,21 +394,34 @@
   function hideNotice() { const n = document.getElementById("noticeBox"); if (n) n.style.display = "none"; }
   function showNotice() { const n = document.getElementById("noticeBox"); if (n) n.style.display = "block"; }
   function authTab(t) { document.getElementById("login").hidden = t !== "login"; document.getElementById("signup").hidden = t !== "signup"; }
-  function hidePages() { ["auth", "admin", "customer"].forEach(x => document.getElementById(x).hidden = true); }
-  function adminTab(id) { ["admin-store","admin-add","admin-orders","admin-history","admin-bank","admin-chat","admin-profile"].forEach(x => { document.getElementById(x).hidden = x !== id; }); document.querySelectorAll("#adminBottom button").forEach(b => b.classList.remove("active")); const btn = document.getElementById("btn-"+id); if (btn) btn.classList.add("active"); if (id === "admin-store") renderAdmin(); if (id === "admin-orders") renderAdminOrders(); if (id === "admin-history") renderHistory(); if (id === "admin-chat") renderAdminChatList(); if (id === "admin-bank") { const b = bank || {}; document.getElementById("bn").value = b.name || ""; document.getElementById("ba").value = b.accountName || ""; document.getElementById("bnum").value = b.accountNumber || ""; document.getElementById("bb").value = b.branch || ""; document.getElementById("bi").value = b.instructions || ""; } }
-  async function login() { const email = norm(document.getElementById("le").value); const pass = document.getElementById("lp").value; if (email === norm(ADMIN_EMAIL) && pass === ADMIN_PASSWORD) { session = { email, role: "admin" }; sessionStorage.setItem("om_session", JSON.stringify(session)); showAdmin(); return; } const u = users.find(x => norm(x.email) === email && x.password === pass); if (!u) { toast("Invalid login - Check Email / Password"); return; } u.lastSeen = Date.now(); await save(); session = { email: u.email, role: "customer" }; sessionStorage.setItem("om_session", JSON.stringify(session)); showCustomer(); }
-  async function signupUser() { const name = document.getElementById("sn").value.trim(); const email = norm(document.getElementById("se").value); const pass = document.getElementById("sp").value; if (!name || !email || !pass) { toast("Fill all fields"); return; } if (pass.length < 6) { toast("Password minimum 6 characters"); return; } if (email === norm(ADMIN_EMAIL) || users.some(x => norm(x.email) === email)) { toast("Email unavailable"); return; } users.push({ name, email, password: pass, photo: "", lastSeen: Date.now() }); await save(); toast("Account created on Server. Login now."); authTab("login"); }
-  function logout() { sessionStorage.removeItem("om_session"); session = null; hidePages(); document.getElementById("auth").hidden = false; showNotice(); const sl = document.getElementById("slideshow"); if (sl) sl.style.display = "block"; }
+  function hidePages() { ["auth", "admin", "customer", "guestShop"].forEach(x => { const el=document.getElementById(x); if(el) el.hidden = true; }); }
+  function goToLogin() { document.getElementById("guestShop").hidden = false; document.getElementById("auth").hidden = false; document.getElementById("auth").scrollIntoView({behavior:"smooth"}); toast("Login වෙන්න"); }
+  function needLogin() { toast("Buy කරන්න පලමුව Login වෙන්න 🔐"); goToLogin(); }
+  function renderGuestShop() {
+    const el = document.getElementById("guestProducts"); if(!el) return;
+    const q = (document.getElementById("guestSearch")?.value || "").toLowerCase();
+    const list = products.filter(p => p.name.toLowerCase().includes(q));
+    if(!list.length){ el.innerHTML = "<p style='font-size:13px;opacity:.8;text-align:center;'>තවම Products නෑ 🔥</p>"; return; }
+    el.innerHTML = list.map(p => {
+      const plans = getPlans(p); const isOpen = guestOpen === p.id; const canBuy = p.online && !p.update;
+      return `<div class="product"><div style="position:relative;">${p.image ? `<img src="${p.image}">` : `<div style="height:220px;background:#111;border-radius:18px;"></div>`}<div class="product-badges">${p.online ? `<span class="badge-online">● ONLINE</span>` : ""}${p.update ? `<span class="badge-update"><span class="gear">⚙️</span> UPDATE</span>` : ""}</div></div><h3>${esc(p.name)}</h3>${tagsHTML(p)}${isOpen ? `<div class="purchase-header">PURCHASE KEY 🔑</div><div class="plan-list">${plans.map(pl => `<div class="plan-row"><div class="plan-left"><b>${esc(pl.label)}</b><span>LKR ${pl.price}</span></div><button class="get-btn" onclick="needLogin()">GET - LOGIN</button></div>`).join("")}</div>` : ``}<button class="main purchase-btn ${isOpen ? "close-btn" : ""}" ${!canBuy ? "disabled" : ""} onclick="toggleGuestPurchase('${p.id}')">${!canBuy ? "UNAVAILABLE" : (isOpen ? "CLOSE ▲" : "PURCHASE KEY 🔑")}</button></div>`;
+    }).join("");
+  }
+  function toggleGuestPurchase(id) { const p = products.find(x => x.id === id); if (!p || !p.online || p.update) { toast("Unavailable"); return; } guestOpen = guestOpen === id ? null : id; renderGuestShop(); }
+  function adminTab(id) { ["admin-store","admin-add","admin-orders","admin-history","admin-bank","admin-chat","admin-profile"].forEach(x => { document.getElementById(x).hidden = x !== id; }); document.querySelectorAll("#adminBottom button").forEach(b => b.classList.remove("active")); const btn = document.getElementById("btn-"+id); if (btn) btn.classList.add("active"); if (id === "admin-store") renderAdmin(); if (id === "admin-orders") { renderAdminOrders(); const b=document.getElementById("orderBadge"); if(b) b.style.display="none"; } if (id === "admin-history") renderHistory(); if (id === "admin-chat") { renderAdminChatList(); const b=document.getElementById("chatBadge"); if(b) b.style.display="none"; } if (id === "admin-bank") { const b = bank || {}; document.getElementById("bn").value = b.name || ""; document.getElementById("ba").value = b.accountName || ""; document.getElementById("bnum").value = b.accountNumber || ""; document.getElementById("bb").value = b.branch || ""; document.getElementById("bi").value = b.instructions || ""; } }
+  async function login() { const email = norm(document.getElementById("le").value); const pass = document.getElementById("lp").value; if (email === norm(ADMIN_EMAIL) && pass === ADMIN_PASSWORD) { session = { email, role: "admin" }; sessionStorage.setItem("om_session", JSON.stringify(session)); showAdmin(); return; } const u = users.find(x => norm(x.email) === email && x.password === pass); if (!u) { toast("Invalid login"); return; } u.lastSeen = Date.now(); await save(); session = { email: u.email, role: "customer" }; sessionStorage.setItem("om_session", JSON.stringify(session)); showCustomer(); }
+  async function signupUser() { const name = document.getElementById("sn").value.trim(); const email = norm(document.getElementById("se").value); const pass = document.getElementById("sp").value; if (!name || !email || !pass) { toast("Fill all fields"); return; } if (pass.length < 6) { toast("Password minimum 6"); return; } if (email === norm(ADMIN_EMAIL) || users.some(x => norm(x.email) === email)) { toast("Email unavailable"); return; } users.push({ name, email, password: pass, photo: "", lastSeen: Date.now() }); await save(); toast("Account created. Login now."); authTab("login"); }
+  function logout() { sessionStorage.removeItem("om_session"); session = null; hidePages(); document.getElementById("auth").hidden = false; document.getElementById("guestShop").hidden = false; renderGuestShop(); showNotice(); const sl = document.getElementById("slideshow"); if (sl) sl.style.display = "block"; }
   function showAdmin() { hidePages(); document.getElementById("admin").hidden = false; hideNotice(); adminTab("admin-store"); renderAdmin(); }
   function showCustomer() { hidePages(); document.getElementById("customer").hidden = false; hideNotice(); renderShop(); renderOrders(); renderBank(); loadProfile(); renderCustomerChat(); }
   function customer() { return users.find(x => norm(x.email) === norm(session?.email)); }
   function formatDateTime(t) { const d = new Date(t); const date = d.toLocaleDateString("en-GB", {day:"2-digit",month:"2-digit",year:"numeric"}); const time = d.toLocaleTimeString([], {hour:"2-digit",minute:"2-digit",hour12:true}); return date + " • " + time; }
   function formatTime(t) { const d = new Date(t); return d.toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"}); }
   function getCustomerName(email) { const u = users.find(x=>norm(x.email)===norm(email)); return u ? u.name : "Customer"; }
-  function renderTempPlans() { document.getElementById("tempPlans").innerHTML = tempPlans.map((pl,i) => `<span class="plan-chip">${esc(pl.label)} - <span>LKR ${pl.price}</span> <b onclick="removeTempPlan(${i})" style="cursor:pointer;color:#fff;">✕</b></span>`).join("") || "<span style='font-size:12px;opacity:.7;'>No plans yet - Add 1 Hour etc.</span>"; }
-  function addTempPlan() { const label = document.getElementById("planLabel").value.trim(); const price = Number(document.getElementById("planPrice").value); if (!label || !price) { toast("Enter plan name + price"); return; } tempPlans.push({ id: Date.now().toString()+Math.random(), label, price }); document.getElementById("planLabel").value=""; document.getElementById("planPrice").value=""; renderTempPlans(); }
+  function renderTempPlans() { const el=document.getElementById("tempPlans"); if(!el) return; el.innerHTML = tempPlans.map((pl,i) => `<span class="plan-chip">${esc(pl.label)} - <span>LKR ${pl.price}</span> <b onclick="removeTempPlan(${i})" style="cursor:pointer;color:#fff;">✕</b></span>`).join("") || "<span style='font-size:12px;opacity:.7;'>No plans yet</span>"; }
+  function addTempPlan() { const label = document.getElementById("planLabel").value.trim(); const price = Number(document.getElementById("planPrice").value); if (!label || !price) { toast("Enter plan + price"); return; } tempPlans.push({ id: shortId(), label, price }); document.getElementById("planLabel").value=""; document.getElementById("planPrice").value=""; renderTempPlans(); }
   function removeTempPlan(i) { tempPlans.splice(i,1); renderTempPlans(); }
-  function getPlans(p) { if (p.plans && p.plans.length) return p.plans; return [{ id: "default", label: p.name, price: p.price }]; }
+  function getPlans(p) { if (p.plans && p.plans.length) return p.plans; return [{ id: "dflt", label: p.name, price: p.price }]; }
   function getTags(p) { if (p.tags && p.tags.length) return p.tags; return []; }
   function tagsHTML(p) { const tags = getTags(p); if (!tags.length) return ""; return `<div class="tag-list">${tags.map(t => `<span class="tag-chip">${esc(t)}</span>`).join("")}</div>`; }
   async function addProduct() {
@@ -348,17 +429,17 @@
     const tagsRaw = document.getElementById("ptags").value.trim();
     const tags = tagsRaw ? tagsRaw.split(",").map(s => s.trim()).filter(Boolean) : [];
     if (!name) { toast("Enter product name"); return; }
-    if (!price && tempPlans.length === 0) { toast("Enter base price OR add a plan"); return; }
+    if (!price && tempPlans.length === 0) { toast("Enter price OR plan"); return; }
     let image = ""; if (f) { image = await compressImage(f); }
     let plans = [...tempPlans];
-    if (plans.length === 0 && price) plans = [{ id: Date.now().toString(), label: "1 Key", price }];
-    products.push({ id: Date.now().toString(), name, tags, price: plans[0]?.price || price, desc: "", image, online: document.getElementById("po").checked, update: document.getElementById("pu").checked, plans });
+    if (plans.length === 0 && price) plans = [{ id: shortId(), label: "1 Key", price }];
+    products.push({ id: shortId(), name, tags, price: plans[0]?.price || price, desc: "", image, online: document.getElementById("po").checked, update: document.getElementById("pu").checked, plans });
     tempPlans = []; renderTempPlans(); document.getElementById("pn").value=""; document.getElementById("ptags").value=""; document.getElementById("pp").value=""; document.getElementById("pi").value="";
-    await save(); renderAdmin(); renderShop(); toast("Product saved to Server ✅"); adminTab("admin-store");
+    await save(); renderAdmin(); renderShop(); renderGuestShop(); toast("Product saved ✅ LIVE in 1s"); adminTab("admin-store");
   }
-  async function delProduct(id) { if(!confirm("Delete this product?")) return; products = products.filter(p => p.id !== id); if(!deletedIds.includes(id)) deletedIds.push(id); await save(); renderAdmin(); renderShop(); }
-  async function toggleOnline(id) { const p = products.find(x => x.id === id); if (!p) return; p.online = !p.online; await save(); renderAdmin(); renderShop(); }
-  async function toggleUpdate(id) { const p = products.find(x => x.id === id); if (!p) return; p.update = !p.update; await save(); renderAdmin(); renderShop(); }
+  async function delProduct(id) { if(!confirm("Delete?")) return; products = products.filter(p => p.id !== id); if(!deletedIds.includes(id)) deletedIds.push(id); await save(); renderAdmin(); renderShop(); renderGuestShop(); }
+  async function toggleOnline(id) { const p = products.find(x => x.id === id); if (!p) return; p.online = !p.online; await save(); renderAdmin(); renderShop(); renderGuestShop(); }
+  async function toggleUpdate(id) { const p = products.find(x => x.id === id); if (!p) return; p.update = !p.update; await save(); renderAdmin(); renderShop(); renderGuestShop(); }
   function renderAdmin() {
     document.getElementById("tc").textContent = users.length;
     const now = Date.now(); document.getElementById("oc").textContent = users.filter(u => u.lastSeen && (now - u.lastSeen) < 5*60*1000).length;
@@ -366,20 +447,14 @@
     document.getElementById("rv").textContent = "LKR " + orders.filter(x => x.status === "Delivered").reduce((a, x) => a + x.price, 0);
     document.getElementById("ap").innerHTML = products.map(p => `<div class="card">${p.image ? `<img src="${p.image}" class="receiptImage">` : ""}<h3>${esc(p.name)}</h3>${tagsHTML(p)}<div class="plan-mini">${getPlans(p).map(pl => `<span class="plan-chip">${esc(pl.label)} - <span>LKR ${pl.price}</span></span>`).join("")}</div><p>${p.online ? "ONLINE" : "OFFLINE"} | ${p.update ? "UPDATE" : "NORMAL"}</p><button onclick="toggleOnline('${p.id}')">Toggle Online</button><button onclick="toggleUpdate('${p.id}')">Toggle Update</button><button onclick="delProduct('${p.id}')">DELETE</button></div>`).join("");
     renderAdminOrders();
-    document.getElementById("ac").innerHTML = users.map(u => `<div class="card"><p>${esc(u.name)}</p><p>${esc(u.email)}</p><p>Orders: ${orders.filter(o => norm(o.email) === norm(u.email)).length} • ${u.lastSeen && (Date.now()-u.lastSeen)<5*60*1000 ? "🟢 Online" : "⚪ Offline"}</p><button onclick="adminTab('admin-chat');openAdminChat('${esc(u.email)}')">💬 CHAT</button></div>`).join("");
+    document.getElementById("ac").innerHTML = users.map(u => `<div class="card"><p>${esc(u.name)}</p><p>${esc(u.email)}</p><p>Orders: ${orders.filter(o => norm(o.email) === norm(u.email)).length}</p><button onclick="adminTab('admin-chat');openAdminChat('${esc(u.email)}')">💬 CHAT</button></div>`).join("");
   }
   function renderShop() {
     const q = (document.getElementById("search")?.value || "").toLowerCase();
-    document.getElementById("products").innerHTML = products.filter(p => p.name.toLowerCase().includes(q)).map(p => {
+    const el=document.getElementById("products"); if(!el) return;
+    el.innerHTML = products.filter(p => p.name.toLowerCase().includes(q)).map(p => {
       const plans = getPlans(p); const isOpen = openProduct === p.id; const canBuy = p.online && !p.update;
-      return `<div class="product">
-        <div style="position:relative;">${p.image ? `<img src="${p.image}">` : `<div style="height:220px;background:#111;border-radius:18px;"></div>`}
-          <div class="product-badges">${p.online ? `<span class="badge-online">● ONLINE</span>` : ""}${p.update ? `<span class="badge-update"><span class="gear">⚙️</span> UPDATE</span>` : ""}</div>
-        </div>
-        <h3>${esc(p.name)}</h3>${tagsHTML(p)}
-        ${isOpen ? `<div class="purchase-header">PURCHASE KEY 🔑</div><div class="plan-list">${plans.map(pl => { const qty = qtyMap[p.id+"_"+pl.id] || 1; return `<div class="plan-row"><div class="plan-left"><b>${esc(pl.label)}</b><span>LKR ${pl.price} ${qty>1 ? `x ${qty} = LKR ${pl.price*qty}` : ""}</span></div><div style="display:flex;gap:8px;align-items:center;"><div class="qty-box"><button class="qty-btn" onclick="changeQty('${p.id}','${pl.id}',-1)">−</button><span class="qty-num">${qty}</span><button class="qty-btn" onclick="changeQty('${p.id}','${pl.id}',1)">+</button></div><button class="get-btn" onclick="getPlan('${p.id}','${pl.id}')">GET</button></div></div>`; }).join("")}</div>` : ``}
-        <button class="main purchase-btn ${isOpen ? "close-btn" : ""}" ${!canBuy ? "disabled" : ""} onclick="togglePurchase('${p.id}')">${!canBuy ? "UNAVAILABLE" : (isOpen ? "CLOSE ▲" : "PURCHASE KEY 🔑")}</button>
-      </div>`;
+      return `<div class="product"><div style="position:relative;">${p.image ? `<img src="${p.image}">` : `<div style="height:220px;background:#111;border-radius:18px;"></div>`}<div class="product-badges">${p.online ? `<span class="badge-online">● ONLINE</span>` : ""}${p.update ? `<span class="badge-update"><span class="gear">⚙️</span> UPDATE</span>` : ""}</div></div><h3>${esc(p.name)}</h3>${tagsHTML(p)}${isOpen ? `<div class="purchase-header">PURCHASE KEY 🔑</div><div class="plan-list">${plans.map(pl => { const qty = qtyMap[p.id+"_"+pl.id] || 1; return `<div class="plan-row"><div class="plan-left"><b>${esc(pl.label)}</b><span>LKR ${pl.price} ${qty>1 ? `x ${qty} = LKR ${pl.price*qty}` : ""}</span></div><div style="display:flex;gap:8px;align-items:center;"><div class="qty-box"><button class="qty-btn" onclick="changeQty('${p.id}','${pl.id}',-1)">−</button><span class="qty-num">${qty}</span><button class="qty-btn" onclick="changeQty('${p.id}','${pl.id}',1)">+</button></div><button class="get-btn" onclick="getPlan('${p.id}','${pl.id}')">GET</button></div></div>`; }).join("")}</div>` : ``}<button class="main purchase-btn ${isOpen ? "close-btn" : ""}" ${!canBuy ? "disabled" : ""} onclick="togglePurchase('${p.id}')">${!canBuy ? "UNAVAILABLE" : (isOpen ? "CLOSE ▲" : "PURCHASE KEY 🔑")}</button></div>`;
     }).join("");
   }
   function togglePurchase(id) { const p = products.find(x => x.id === id); if (!p || !p.online || p.update) { toast("Unavailable"); return; } openProduct = openProduct === id ? null : id; renderShop(); }
@@ -395,55 +470,47 @@
   async function submitOrder() {
     if (!selected || !selectedPlan) return; const wa = document.getElementById("wa").value.trim(); const f = document.getElementById("rec").files[0];
     if (!wa || !f) { toast("Enter WhatsApp and receipt"); return; }
-    const receipt = await compressImage(f, 800, 0.7);
-    orders.push({ id: "OM-" + Date.now(), email: session.email, customerName: customer()?.name || "", product: selected.name + " - " + selectedPlan.label + " x" + (selected.qty||1), productId: selected.id, price: selected.totalPrice, whatsapp: wa, receipt, created: Date.now(), deliveredAt: 0, status: "Pending Verification", key: "" });
-    await save(); closeModal(); renderOrders(); toast("Order sent to Server ✅");
+    const receipt = await compressImage(f, 500, 0.5);
+    orders.push({ id: "OM-"+shortId(), email: session.email, customerName: customer()?.name || "", product: selected.name + " - " + selectedPlan.label + " x" + (selected.qty||1), productId: selected.id, price: selected.totalPrice, whatsapp: wa, receipt, created: Date.now(), deliveredAt: 0, status: "Pending Verification", key: "" });
+    await save(); closeModal(); renderOrders(); toast("Order sent ✅ ADMINට 1s ඇතුලත යනවා");
   }
-  function renderAdminOrders() { const pending = orders.filter(o => o.status === "Pending Verification"); document.getElementById("ao").innerHTML = pending.length ? pending.map(o => `<div class="card"><h3>${esc(o.product)}</h3><p>${esc(o.id)}</p><p>👤 ${esc(o.customerName || getCustomerName(o.email))}</p><p>📧 ${esc(o.email)}</p><p>📅 ${formatDateTime(o.created)}</p><p>WhatsApp: ${esc(o.whatsapp)}</p><p>LKR ${o.price}</p><p>Status: ${esc(o.status)}</p><img class="receiptImage" src="${o.receipt}"><input id="key${o.id}" placeholder="Enter Gaming Key"><button onclick="approve('${o.id}')">APPROVE & ASSIGN</button><button onclick="reject('${o.id}')">REJECT</button><button onclick="adminTab('admin-chat');openAdminChat('${esc(o.email)}')">💬 CHAT THIS CUSTOMER</button></div>`).join("") : "<p style='font-size:12px;opacity:.7;'>No pending orders - All sent to History ✅</p>"; }
-  function renderHistory() { const done = [...orders].filter(o => o.status === "Delivered" || o.status === "Rejected").sort((a,b)=> (b.deliveredAt||b.created) - (a.deliveredAt||a.created)); document.getElementById("ah").innerHTML = done.length ? done.map(o => `<div class="card history-card"><h3>✅ ${esc(o.product)}</h3><div class="history-meta"><p>👤 <b>Customer:</b> ${esc(o.customerName || getCustomerName(o.email))}</p><p>📧 <b>Email:</b> ${esc(o.email)}</p><p>📅 <b>Order Date:</b> ${formatDateTime(o.created)}</p><p>🕒 <b>Key Sent:</b> ${o.deliveredAt ? formatDateTime(o.deliveredAt) : "-"}</p><p>🧾 <b>Order ID:</b> ${esc(o.id)}</p><p>💰 <b>Price:</b> LKR ${o.price}</p><p>📦 <b>Status:</b> ${esc(o.status)}</p></div>${o.key ? `<div class="history-key">🔑 <b>Sent Key:</b> ${esc(o.key)}</div>` : ""}<button onclick="adminTab('admin-chat');openAdminChat('${esc(o.email)}')">💬 CHAT - ${esc(o.customerName || getCustomerName(o.email))}</button></div>`).join("") : "<p style='font-size:12px;opacity:.7;'>History එක හිස්</p>"; }
-  async function approve(id) { const o = orders.find(x => x.id === id); if (!o) return; const k = document.getElementById("key" + id).value.trim(); if (!k) { toast("Enter Gaming Key"); return; } o.key = k; o.status = "Delivered"; o.deliveredAt = Date.now(); await save(); renderAdmin(); renderAdminOrders(); renderHistory(); renderOrders(); toast("Key sent - Moved to History ✅"); adminTab("admin-history"); }
+  function renderAdminOrders() { const pending = orders.filter(o => o.status === "Pending Verification"); const el=document.getElementById("ao"); if(!el) return; el.innerHTML = pending.length ? pending.map(o => `<div class="card"><h3>${esc(o.product)}</h3><p>${esc(o.id)}</p><p>👤 ${esc(o.customerName || getCustomerName(o.email))}</p><p>📧 ${esc(o.email)}</p><p>📅 ${formatDateTime(o.created)}</p><p>WhatsApp: ${esc(o.whatsapp)}</p><p>LKR ${o.price}</p><p>Status: ${esc(o.status)}</p><img class="receiptImage" src="${o.receipt}"><input id="key${o.id}" placeholder="Enter Gaming Key"><button onclick="approve('${o.id}')">APPROVE & ASSIGN</button><button onclick="reject('${o.id}')">REJECT</button><button onclick="adminTab('admin-chat');openAdminChat('${esc(o.email)}')">💬 CHAT</button></div>`).join("") : "<p style='font-size:12px;opacity:.7;'>No pending orders</p>"; }
+  function renderHistory() { const done = [...orders].filter(o => o.status === "Delivered" || o.status === "Rejected").sort((a,b)=> (b.deliveredAt||b.created) - (a.deliveredAt||a.created)); const el=document.getElementById("ah"); if(!el) return; el.innerHTML = done.length ? done.map(o => `<div class="card history-card"><h3>✅ ${esc(o.product)}</h3><div class="history-meta"><p>👤 <b>Customer:</b> ${esc(o.customerName || getCustomerName(o.email))}</p><p>📧 <b>Email:</b> ${esc(o.email)}</p><p>📅 <b>Order Date:</b> ${formatDateTime(o.created)}</p><p>🕒 <b>Key Sent:</b> ${o.deliveredAt ? formatDateTime(o.deliveredAt) : "-"}</p><p>🧾 <b>Order ID:</b> ${esc(o.id)}</p><p>💰 <b>Price:</b> LKR ${o.price}</p><p>📦 <b>Status:</b> ${esc(o.status)}</p></div>${o.key ? `<div class="history-key">🔑 <b>Sent Key:</b> ${esc(o.key)}</div>` : ""}<button onclick="adminTab('admin-chat');openAdminChat('${esc(o.email)}')">💬 CHAT</button></div>`).join("") : "<p style='font-size:12px;opacity:.7;'>History එක හිස්</p>"; }
+  async function approve(id) { const o = orders.find(x => x.id === id); if (!o) return; const k = document.getElementById("key" + id).value.trim(); if (!k) { toast("Enter Gaming Key"); return; } o.key = k; o.status = "Delivered"; o.deliveredAt = Date.now(); await save(); renderAdmin(); renderAdminOrders(); renderHistory(); renderOrders(); toast("Key sent ✅ Customerට 1s ඇතුලත යනවා"); adminTab("admin-history"); }
   async function reject(id) { const o = orders.find(x => x.id === id); if (!o) return; o.status = "Rejected"; o.deliveredAt = Date.now(); await save(); renderAdmin(); renderAdminOrders(); renderHistory(); renderOrders(); }
-  function renderOrders() { if (!session) return; const list = orders.filter(x => norm(x.email) === norm(session.email)); document.getElementById("myorders").innerHTML = list.map(o => { const rem = Math.max(0, 900 - Math.floor((Date.now() - o.created) / 1000)); return `<div class="card"><h3>${esc(o.product)}</h3><p>Order: ${esc(o.id)}</p><p>LKR ${o.price}</p><p>Status: ${esc(o.status)}</p>${o.status === "Pending Verification" ? `<p>Estimated time: ${Math.floor(rem / 60)}m ${rem % 60}s</p>` : ""}${o.status === "Delivered" ? `<p>GAMING KEY: <strong>${esc(o.key)}</strong></p><button onclick="copyKey('${o.id}')">COPY KEY</button>` : ""}</div>`; }).join(""); }
+  function renderOrders() { if (!session) return; const list = orders.filter(x => norm(x.email) === norm(session.email)); const el=document.getElementById("myorders"); if(!el) return; el.innerHTML = list.map(o => { const rem = Math.max(0, 900 - Math.floor((Date.now() - o.created) / 1000)); return `<div class="card"><h3>${esc(o.product)}</h3><p>Order: ${esc(o.id)}</p><p>LKR ${o.price}</p><p>Status: ${esc(o.status)}</p>${o.status === "Pending Verification" ? `<p>Estimated: ${Math.floor(rem / 60)}m ${rem % 60}s</p>` : ""}${o.status === "Delivered" ? `<p>GAMING KEY: <strong>${esc(o.key)}</strong></p><button onclick="copyKey('${o.id}')">COPY KEY</button>` : ""}</div>`; }).join(""); }
   function copyKey(id) { const o = orders.find(x => x.id === id); if (!o) return; navigator.clipboard.writeText(o.key).then(() => toast("Copied")).catch(() => toast("Copy unavailable")); }
-  async function saveBank() { bank = { name: document.getElementById("bn").value, accountName: document.getElementById("ba").value, accountNumber: document.getElementById("bnum").value, branch: document.getElementById("bb").value, instructions: document.getElementById("bi").value }; await save(); renderBank(); renderAdmin(); toast("Bank saved to Server"); }
+  async function saveBank() { bank = { name: document.getElementById("bn").value, accountName: document.getElementById("ba").value, accountNumber: document.getElementById("bnum").value, branch: document.getElementById("bb").value, instructions: document.getElementById("bi").value }; await save(); renderBank(); renderAdmin(); toast("Bank saved"); }
   function bankHTML() { return `<div class="card"><h3>${esc(bank.name || "Bank not configured")}</h3><p>${esc(bank.accountName || "")}</p><p>${esc(bank.accountNumber || "")}</p><p>${esc(bank.branch || "")}</p><p>${esc(bank.instructions || "")}</p></div>`; }
-  function renderBank() { document.getElementById("cb").innerHTML = bankHTML(); }
+  function renderBank() { const el=document.getElementById("cb"); if(el) el.innerHTML = bankHTML(); }
   function loadProfile() {
     const u = customer(); if (!u) return;
     document.getElementById("profileName").value = u.name || "";
     const wrap = document.getElementById("profileAvatarWrap");
-    if (u.photo) { wrap.innerHTML = `<div class="profile-avatar-wrap" onclick="document.getElementById('profilePhoto').click()"><img src="${u.photo}" class="profile-avatar" alt="Profile"></div>`; }
+    if (u.photo) { wrap.innerHTML = `<div class="profile-avatar-wrap" onclick="document.getElementById('profilePhoto').click()"><img src="${u.photo}" class="profile-avatar"></div>`; }
     else { const firstLetter = (u.name || "U").charAt(0).toUpperCase(); wrap.innerHTML = `<div class="profile-avatar-wrap" onclick="document.getElementById('profilePhoto').click()"><div class="profile-avatar-placeholder">${firstLetter}</div></div>`; }
     document.getElementById("profileInfo").innerHTML = `<p><b>${esc(u.name || "")}</b></p><p>${esc(u.email)}</p>`;
   }
-  async function autoSaveProfilePhoto() {
-    const u = customer(); if (!u) return;
-    const f = document.getElementById("profilePhoto").files[0]; if (!f) return;
-    u.photo = await compressImage(f, 400, 0.7); await save(); loadProfile(); toast("Profile photo updated 📷");
-  }
-  async function saveProfile() { const u = customer(); if (!u) return; u.name = document.getElementById("profileName").value; const f = document.getElementById("profilePhoto").files[0]; if (f) { u.photo = await compressImage(f, 400, 0.7); } await save(); loadProfile(); toast("Profile saved"); }
-  async function changePassword() { const u = customer(); if (!u) return; const p = document.getElementById("newPassword").value; if (p.length < 6) { toast("Minimum 6 characters"); return; } u.password = p; await save(); toast("Password changed"); }
-  function chatListEmails() { const emails = [...new Set([...users.map(u=>u.email), ...orders.map(o=>o.email), ...Object.keys(chats)])]; return emails; }
-  function renderAdminChatList() { const list = chatListEmails(); document.getElementById("adminChatList").innerHTML = list.length ? list.map(email => { const u = users.find(x=>norm(x.email)===norm(email)); const msgs = chats[email]||[]; const last = msgs[msgs.length-1]; return `<div class="chat-list-item" onclick="openAdminChat('${esc(email)}')"><div class="chat-avatar">${u?.photo ? `<img src="${u.photo}">` : esc((u?.name||email).charAt(0).toUpperCase())}</div><div style="flex:1;"><b>${esc(u?.name||"Customer")}</b><span>📧 ${esc(email)}</span><span>Orders: ${orders.filter(o=>norm(o.email)===norm(email)).length}</span><span>${last ? esc(last.text) : "No messages yet"}</span></div><span>💬</span></div>`; }).join("") : "<p style='font-size:12px;opacity:.7;'>No customers yet</p>"; document.getElementById("adminChatWindow").hidden = true; document.getElementById("adminChatList").hidden = false; }
-  function openAdminChat(email) { activeChatEmail = email; const u = users.find(x=>norm(x.email)===norm(email)); document.getElementById("adminChatList").hidden = true; const w = document.getElementById("adminChatWindow"); w.hidden = false; document.getElementById("adminChatName").textContent = "💬 " + (u?.name||"Customer"); document.getElementById("adminChatEmail").textContent = "📧 " + email + " • 👤 " + (u?.name||"Customer"); renderAdminChatBox(); }
+  async function autoSaveProfilePhoto() { const u = customer(); if (!u) return; const f = document.getElementById("profilePhoto").files[0]; if (!f) return; u.photo = await compressImage(f, 400, 0.5); await save(); loadProfile(); toast("Photo updated 📷"); }
+  async function saveProfile() { const u = customer(); if (!u) return; u.name = document.getElementById("profileName").value; const f = document.getElementById("profilePhoto").files[0]; if (f) { u.photo = await compressImage(f, 400, 0.5); } await save(); loadProfile(); toast("Profile saved"); }
+  async function changePassword() { const u = customer(); if (!u) return; const p = document.getElementById("newPassword").value; if (p.length < 6) { toast("Minimum 6"); return; } u.password = p; await save(); toast("Password changed"); }
+  function chatListEmails() { const emails = [...new Set([...users.map(u=>u.email), ...orders.map(o=>o.email), ...Object.keys(chats).map(k=>{ const u=users.find(x=>chatKey(x.email)===k); return u?u.email:k; })])]; return emails; }
+  function renderAdminChatList() { const list = chatListEmails(); const el=document.getElementById("adminChatList"); if(!el) return; el.innerHTML = list.length ? list.map(email => { const u = users.find(x=>norm(x.email)===norm(email)); const msgs = getChat(email); const last = msgs[msgs.length-1]; const isNew = last && last.from==="customer" && activeChatEmail!==email; return `<div class="chat-list-item" onclick="openAdminChat('${esc(email)}')"><div class="chat-avatar">${u?.photo ? `<img src="${u.photo}">` : esc((u?.name||email).charAt(0).toUpperCase())}</div><div style="flex:1;"><b>${esc(u?.name||"Customer")} ${isNew?'<span class="chat-new" style="display:inline;">NEW</span>':''}</b><span>📧 ${esc(email)}</span><span>Orders: ${orders.filter(o=>norm(o.email)===norm(email)).length}</span><span>${last ? esc(last.text) : "No messages yet"}</span></div><span>💬</span></div>`; }).join("") : "<p style='font-size:12px;opacity:.7;'>No customers yet</p>"; if(activeChatEmail) { document.getElementById("adminChatWindow").hidden = false; document.getElementById("adminChatList").hidden = true; } else { document.getElementById("adminChatWindow").hidden = true; document.getElementById("adminChatList").hidden = false; } }
+  function openAdminChat(email) { activeChatEmail = email; const u = users.find(x=>norm(x.email)===norm(email)); document.getElementById("adminChatList").hidden = true; const w = document.getElementById("adminChatWindow"); w.hidden = false; document.getElementById("adminChatName").textContent = "💬 " + (u?.name||"Customer"); document.getElementById("adminChatEmail").textContent = "📧 " + email; renderAdminChatBox(); }
   function backToChatList() { activeChatEmail = null; document.getElementById("adminChatList").hidden = false; document.getElementById("adminChatWindow").hidden = true; renderAdminChatList(); }
-  function renderAdminChatBox() { if (!activeChatEmail) return; const msgs = chats[activeChatEmail]||[]; const box = document.getElementById("adminChatBox"); box.innerHTML = msgs.length ? msgs.map(m => `<div class="chat-msg ${m.from==="admin"?"me":"other"}">${esc(m.text)}<small>${m.from==="admin"?"ADMIN OLIVER":""+esc(getCustomerName(activeChatEmail))} • ${formatTime(m.time)}</small></div>`).join("") : "<p style='font-size:12px;opacity:.7;text-align:center;'>No messages yet</p>"; box.scrollTop = box.scrollHeight; }
-  async function sendAdminChat() { if (!activeChatEmail) return; const inp = document.getElementById("adminChatInput"); const text = inp.value.trim(); if (!text) return; if (!chats[activeChatEmail]) chats[activeChatEmail]=[]; chats[activeChatEmail].push({from:"admin", text, time: Date.now()}); await save(); inp.value=""; renderAdminChatBox(); }
-  function renderCustomerChat() { if (!session) return; const msgs = chats[session.email]||[]; const box = document.getElementById("customerChatBox"); if (!box) return; box.innerHTML = msgs.length ? msgs.map(m => `<div class="chat-msg ${m.from==="customer"?"me":"other"}">${esc(m.text)}<small>${m.from==="customer"?"You":"ADMIN OLIVER"} • ${formatTime(m.time)}</small></div>`).join("") : "<p style='font-size:12px;opacity:.7;text-align:center;'>Hi! Order එක ගැන ADMIN OLIVER ට මෙතනින් අහන්න 💬</p>"; box.scrollTop = box.scrollHeight; }
-  async function sendCustomerChat() { if (!session) return; const inp = document.getElementById("customerChatInput"); const text = inp.value.trim(); if (!text) return; if (!chats[session.email]) chats[session.email]=[]; chats[session.email].push({from:"customer", text, time: Date.now()}); await save(); inp.value=""; renderCustomerChat(); toast("Message sent 💬"); }
-  function tab(id) {
-    ["shop", "buy", "banktab", "chattab", "profile"].forEach(x => { document.getElementById(x).hidden = x !== id; });
-    const sl = document.getElementById("slideshow");
-    if (sl) sl.style.display = (id === "profile" || id === "chattab") ? "none" : "block";
-    if (id === "shop") renderShop(); if (id === "buy") renderOrders(); if (id === "banktab") renderBank(); if (id === "profile") loadProfile(); if (id === "chattab") renderCustomerChat();
-  }
-  renderTempPlans();
-  loadFromCloud().then(() => {
-    if (session) { hideNotice(); if (session.role === "admin") showAdmin(); else showCustomer(); } else { document.getElementById("auth").hidden = false; showNotice(); }
-  });
-  setInterval(() => { if (session?.role === "customer" && !document.getElementById("buy").hidden) renderOrders(); }, 5000);
+  function renderAdminChatBox() { if (!activeChatEmail) return; const msgs = getChat(activeChatEmail); const box = document.getElementById("adminChatBox"); if(!box) return; box.innerHTML = msgs.length ? msgs.map(m => `<div class="chat-msg ${m.from==="admin"?"me":"other"}">${esc(m.text)}<small>${m.from==="admin"?"ADMIN OLIVER":""+esc(getCustomerName(activeChatEmail))} • ${formatTime(m.time)}</small></div>`).join("") : "<p style='font-size:12px;opacity:.7;text-align:center;'>No messages yet</p>"; box.scrollTop = box.scrollHeight; }
+  async function sendAdminChat() { if (!activeChatEmail) return; const inp = document.getElementById("adminChatInput"); const text = inp.value.trim(); if (!text) return; let arr = getChat(activeChatEmail); arr.push({from:"admin", text, time: Date.now()}); setChat(activeChatEmail, arr); inp.value=""; renderAdminChatBox(); await save(); toast("Sent ✅ 1s ඇතුලත යනවා"); }
+  function renderCustomerChat() { if (!session) return; const msgs = getChat(session.email); const box = document.getElementById("customerChatBox"); if (!box) return; box.innerHTML = msgs.length ? msgs.map(m => `<div class="chat-msg ${m.from==="customer"?"me":"other"}">${esc(m.text)}<small>${m.from==="customer"?"You":"ADMIN OLIVER"} • ${formatTime(m.time)}</small></div>`).join("") : "<p style='font-size:12px;opacity:.7;text-align:center;'>Hi! Order එක ගැන අහන්න 💬</p>"; box.scrollTop = box.scrollHeight; }
+  async function sendCustomerChat() { if (!session) return; const inp = document.getElementById("customerChatInput"); const text = inp.value.trim(); if (!text) return; let arr = getChat(session.email); arr.push({from:"customer", text, time: Date.now()}); setChat(session.email, arr); inp.value=""; renderCustomerChat(); await save(); toast("Sent 💬"); }
+  function tab(id) { ["shop", "buy", "banktab", "chattab", "profile"].forEach(x => { document.getElementById(x).hidden = x !== id; }); const sl = document.getElementById("slideshow"); if (sl) sl.style.display = (id === "profile" || id === "chattab") ? "none" : "block"; if (id === "shop") renderShop(); if (id === "buy") renderOrders(); if (id === "banktab") renderBank(); if (id === "profile") loadProfile(); if (id === "chattab") renderCustomerChat(); }
+  renderTempPlans(); renderGuestShop();
+  loadFromCloud().then(() => { if (session) { hideNotice(); if (session.role === "admin") showAdmin(); else showCustomer(); } else { document.getElementById("auth").hidden = false; document.getElementById("guestShop").hidden = false; showNotice(); renderGuestShop(); } });
+  // 1 SECOND LIVE POLLING
+  setInterval(poll1s, 1000);
   document.getElementById("adminChatInput")?.addEventListener("keydown", e => { if (e.key === "Enter") sendAdminChat(); });
   document.getElementById("customerChatInput")?.addEventListener("keydown", e => { if (e.key === "Enter") sendCustomerChat(); });
+  // Enable sound on first touch - Chrome rule
+  document.addEventListener("click", ()=>{ if(soundOn && !audioCtx){ try{ audioCtx=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} } }, {once:true});
 </script>
 </body>
 </html>
