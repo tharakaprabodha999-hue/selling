@@ -283,7 +283,7 @@
   let chats = JSON.parse(localStorage.getItem("om_chats") || "{}");
   let deletedIds = JSON.parse(localStorage.getItem("om_deleted") || "[]");
   let session = JSON.parse(sessionStorage.getItem("om_session") || "null");
-  let selected = null; let selectedPlan = null; let tempPlans = []; let qtyMap = {}; let openProduct = null; let activeChatEmail = null; let cloudOK = false; let lastCloudJSON = ""; let isSaving = false;
+  let selected = null; let selectedPlan = null; let tempPlans = []; let qtyMap = {}; let openProduct = null; let activeChatEmail = null; let cloudOK = false; let isSaving = false;
   const norm = e => String(e||"").trim().toLowerCase();
   function saveLocal() { localStorage.setItem("om_users", JSON.stringify(users)); localStorage.setItem("om_products", JSON.stringify(products)); localStorage.setItem("om_orders", JSON.stringify(orders)); localStorage.setItem("om_bank", JSON.stringify(bank)); localStorage.setItem("om_chats", JSON.stringify(chats)); localStorage.setItem("om_deleted", JSON.stringify(deletedIds)); }
   async function loadFromCloud() {
@@ -291,44 +291,26 @@
       const res = await fetch(FIREBASE_URL);
       const data = await res.json();
       if (data) {
-        const j = JSON.stringify(data);
-        if (j !== lastCloudJSON) {
-          lastCloudJSON = j;
-          if (data.deletedIds) deletedIds = [...new Set([...deletedIds, ...data.deletedIds])];
-          if (data.users) data.users.forEach(cu => { if (!users.find(u => norm(u.email) === norm(cu.email))) users.push(cu); });
-          if (data.products && data.products.length > 0) {
-            data.products.forEach(cp => { if (!deletedIds.includes(cp.id) && !products.find(p => p.id === cp.id)) products.push(cp); });
-            products = products.filter(p => !deletedIds.includes(p.id));
-          }
-          if (data.orders && data.orders.length > 0) data.orders.forEach(co => { if (!orders.find(o => o.id === co.id)) orders.push(co); });
-          if (data.bank && data.bank.accountNumber) bank = data.bank;
-          if (data.chats) { for (let k in data.chats) { if (!chats[k]) chats[k] = data.chats[k]; else data.chats[k].forEach(m => { if (!chats[k].find(x => x.time === m.time && x.text === m.text)) chats[k].push(m); }); } }
-          saveLocal(); refreshUI();
-        }
+        if (data.users) users = data.users;
+        if (data.products) products = data.products.filter(p => !(data.deletedIds||[]).includes(p.id));
+        if (data.orders) orders = data.orders;
+        if (data.bank) bank = data.bank;
+        if (data.chats) chats = data.chats;
+        if (data.deletedIds) deletedIds = data.deletedIds;
+        saveLocal(); refreshUI();
       }
       cloudOK = true; document.getElementById("cloudStatus").textContent = "Connected to Server ● Online";
     } catch(e) { cloudOK = false; document.getElementById("cloudStatus").textContent = "Offline - Using Local Data"; }
   }
   async function save() {
-    if (isSaving) { setTimeout(save, 1000); return; }
+    if (isSaving) return;
     isSaving = true; saveLocal();
     try {
-      let latest = {};
-      try { const r = await fetch(FIREBASE_URL); latest = await r.json() || {}; } catch(e) {}
-      let mergedDeleted = [...new Set([...(latest.deletedIds||[]), ...deletedIds])];
-      let mergedUsers = [...(latest.users||[])];
-      users.forEach(u => { if (!mergedUsers.find(x => norm(x.email) === norm(u.email))) mergedUsers.push(u); });
-      let mergedProducts = [...(latest.products||[])].filter(p => !mergedDeleted.includes(p.id));
-      products.forEach(p => { if (mergedDeleted.includes(p.id)) return; let ex = mergedProducts.find(x => x.id === p.id); if (!ex) mergedProducts.push(p); else Object.assign(ex, p); });
-      let mergedOrders = [...(latest.orders||[])];
-      orders.forEach(o => { let ex = mergedOrders.find(x => x.id === o.id); if (!ex) mergedOrders.push(o); else Object.assign(ex, o); });
-      let mergedChats = { ...(latest.chats||{}) }; for (let k in chats) mergedChats[k] = chats[k];
-      let payload = { users: mergedUsers, products: mergedProducts, orders: mergedOrders, bank: bank, chats: mergedChats, deletedIds: mergedDeleted };
+      let payload = { users, products, orders, bank, chats, deletedIds };
       const res = await fetch(FIREBASE_URL, { method: "PUT", body: JSON.stringify(payload) });
       if (!res.ok) throw new Error("Save failed");
-      lastCloudJSON = JSON.stringify(payload);
       cloudOK = true; document.getElementById("cloudStatus").textContent = "Connected to Server ● Online";
-    } catch(e) { console.log("Save error", e); }
+    } catch(e) { console.log("Save error", e); toast("Save failed - Check Internet"); }
     isSaving = false;
   }
   function refreshUI() { if (!session) return; if (session.role==="admin") { renderAdmin(); if(activeChatEmail) renderAdminChatBox(); } else { renderShop(); renderOrders(); renderBank(); renderCustomerChat(); } }
@@ -464,7 +446,7 @@
   loadFromCloud().then(() => {
     if (session) { hideNotice(); if (session.role === "admin") showAdmin(); else showCustomer(); } else { document.getElementById("auth").hidden = false; showNotice(); }
   });
-  setInterval(loadFromCloud, 5000);
+  setInterval(loadFromCloud, 10000);
   setInterval(() => { if (session?.role === "customer" && !document.getElementById("buy").hidden) renderOrders(); }, 5000);
   document.getElementById("adminChatInput")?.addEventListener("keydown", e => { if (e.key === "Enter") sendAdminChat(); });
   document.getElementById("customerChatInput")?.addEventListener("keydown", e => { if (e.key === "Enter") sendCustomerChat(); });
