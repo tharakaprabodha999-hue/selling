@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+ <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -255,22 +255,26 @@
   const BASE = "https://oliver-modz-default-rtdb.firebaseio.com/om_data";
   const ADMIN_EMAIL = "tharakaprabodha999@gmail.com";
   const ADMIN_PASSWORD = "admin123";
-  let users = JSON.parse(localStorage.getItem("om_users") || "[]");
-  let products = JSON.parse(localStorage.getItem("om_products") || "[]");
-  let orders = JSON.parse(localStorage.getItem("om_orders") || "[]");
-  let bank = JSON.parse(localStorage.getItem("om_bank") || "{}");
-  let chats = JSON.parse(localStorage.getItem("om_chats") || "{}");
-  let deletedIds = JSON.parse(localStorage.getItem("om_deleted") || "[]");
-  let session = JSON.parse(sessionStorage.getItem("om_session") || "null");
+  // CLEAN START - Firebase හිස් නම් localStorage එකේ පරණ Data එක ගන්නේ නෑ
+  let users = []; let products = []; let orders = []; let bank = {}; let chats = {}; let deletedIds = [];
+  try{
+    users = JSON.parse(localStorage.getItem("om_users") || "[]");
+    products = JSON.parse(localStorage.getItem("om_products") || "[]");
+    orders = JSON.parse(localStorage.getItem("om_orders") || "[]");
+    bank = JSON.parse(localStorage.getItem("om_bank") || "{}");
+    chats = JSON.parse(localStorage.getItem("om_chats") || "{}");
+    deletedIds = JSON.parse(localStorage.getItem("om_deleted") || "[]");
+  }catch(e){ localStorage.clear(); }
+  let session = null;
+  try{ session = JSON.parse(sessionStorage.getItem("om_session") || "null"); }catch(e){ session=null; }
   let selected = null; let selectedPlan = null; let tempPlans = []; let qtyMap = {}; let openProduct = null; let activeChatEmail = null; let cloudOK = false; let isSaving = false; let guestOpen = null;
-  let lastOrderIds = ""; let lastChatSig = ""; let lastProductSig = ""; let soundOn = localStorage.getItem("om_sound")==="1"; let audioCtx=null;
+  let lastOrderIds = ""; let lastChatSig = ""; let lastProductSig = ""; let soundOn = localStorage.getItem("om_sound")==="1"; let audioCtx=null; let firstLoadDone=false;
   const norm = e => String(e||"").trim().toLowerCase();
-  // SHORT ID - 5-6 chars only
   function shortId(){ const chars="ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789"; let s=""; for(let i=0;i<6;i++) s+=chars[Math.floor(Math.random()*chars.length)]; return s; }
   function chatKey(email){ return norm(email).replace(/[.#$\\[\\]\\/]/g, "_"); }
   function getChat(email){ return chats[chatKey(email)] || []; }
   function setChat(email, arr){ chats[chatKey(email)] = arr; }
-  function enableSound(){ soundOn=true; localStorage.setItem("om_sound","1"); try{ audioCtx=new (window.AudioContext||window.webkitAudioContext)(); audioCtx.resume(); }catch(e){} beep(1); toast("Sound ON 🔊 - Order ආවම Beep වෙනවා"); }
+  function enableSound(){ soundOn=true; localStorage.setItem("om_sound","1"); try{ audioCtx=new (window.AudioContext||window.webkitAudioContext)(); audioCtx.resume(); }catch(e){} beep(1); toast("Sound ON 🔊"); }
   function beep(times=2){
     if(!soundOn) return;
     try{
@@ -288,20 +292,25 @@
       if(navigator.vibrate) navigator.vibrate([200,100,200]);
     }catch(e){}
   }
-  function saveLocal() { localStorage.setItem("om_users", JSON.stringify(users)); localStorage.setItem("om_products", JSON.stringify(products)); localStorage.setItem("om_orders", JSON.stringify(orders)); localStorage.setItem("om_bank", JSON.stringify(bank)); localStorage.setItem("om_chats", JSON.stringify(chats)); localStorage.setItem("om_deleted", JSON.stringify(deletedIds)); }
-  function migrateChats(){ let nc={}; let changed=false; Object.keys(chats).forEach(k=>{ const nk=chatKey(k); if(nk!==k) changed=true; nc[nk]=chats[k]; }); if(changed){ chats=nc; saveLocal(); } }
+  function saveLocal() { try{ localStorage.setItem("om_users", JSON.stringify(users)); localStorage.setItem("om_products", JSON.stringify(products)); localStorage.setItem("om_orders", JSON.stringify(orders)); localStorage.setItem("om_bank", JSON.stringify(bank)); localStorage.setItem("om_chats", JSON.stringify(chats)); localStorage.setItem("om_deleted", JSON.stringify(deletedIds)); }catch(e){} }
+  function migrateChats(){ let nc={}; let changed=false; Object.keys(chats||{}).forEach(k=>{ const nk=chatKey(k); if(nk!==k) changed=true; nc[nk]=chats[k]; }); if(changed){ chats=nc; saveLocal(); } }
   migrateChats();
   async function loadFromCloud(silent) {
     if (isSaving) return;
     try {
       const res = await fetch(FIREBASE_URL + "?t=" + Date.now());
-            const data = await res.json();
+      const data = await res.json();
       if (!data) {
-        // Firebase හිස් නම් - අලුතෙන් හදනවා
-        cloudOK = true;
-        document.getElementById("cloudStatus").textContent = "Connected ● LIVE 1s";
-        await save();
+        // Firebase හිස් - පරණ Data එක ආයේ Upload කරන්නේ නෑ, හිස් එකෙන් පටන් ගන්නවා
+        users=[]; products=[]; orders=[]; bank={}; chats={}; deletedIds=[];
+        localStorage.clear(); if(soundOn) localStorage.setItem("om_sound","1");
+        saveLocal();
+        lastOrderIds=""; lastChatSig=""; lastProductSig="";
+        cloudOK = true; document.getElementById("cloudStatus").textContent = "Connected ● LIVE 1s";
+        firstLoadDone=true;
         renderGuestShop();
+        // හිස් Firebase එකට හිස් Structure එක Save කරනවා - පරණ Data නෙමෙයි
+        await save();
         return;
       }
       if (data) {
@@ -318,27 +327,38 @@
         if(!silent) refreshUI();
         renderGuestShop();
       }
-      cloudOK = true; document.getElementById("cloudStatus").textContent = "Connected ● LIVE 1s";
-    } catch(e) { cloudOK = false; document.getElementById("cloudStatus").textContent = "Offline"; renderGuestShop(); }
+      cloudOK = true; document.getElementById("cloudStatus").textContent = "Connected ● LIVE 1s"; firstLoadDone=true;
+    } catch(e) { cloudOK = false; document.getElementById("cloudStatus").textContent = "Offline - Retrying..."; renderGuestShop(); }
   }
   async function save() {
     if (isSaving) { setTimeout(save, 500); return; }
     isSaving = true; saveLocal();
     try {
       migrateChats();
-      // SHORT: save only needed fields, no extra
       let payload = { users, products, orders, bank, chats, deletedIds };
       const res = await fetch(FIREBASE_URL, { method: "PUT", body: JSON.stringify(payload) });
       if (!res.ok) throw new Error("Save failed");
       cloudOK = true; document.getElementById("cloudStatus").textContent = "Connected ● LIVE 1s";
-    } catch(e) { toast("Save failed"); }
+    } catch(e) { toast("Save failed - Check Internet"); }
     isSaving = false;
   }
-  // 1 SECOND POLLING - LIGHTWEIGHT: orders + chats + products meta only, no big images re-download if same
   async function poll1s(){
-    if(!session || isSaving) return;
+    if(isSaving || !firstLoadDone) return;
+    // GUEST - Product විතරක් 1s ඇතුලත
+    if(!session){
+      try{
+        const rp = await fetch(BASE+"/products.json?t="+Date.now());
+        const np = await rp.json();
+        if(np){
+          const sig = np.map(p=>p.id+":"+p.online).join(",");
+          if(sig!==lastProductSig){ products=np.filter(p=>!(deletedIds||[]).includes(p.id)); saveLocal(); lastProductSig=sig; renderGuestShop(); }
+        } else if(np===null && lastProductSig!==""){
+          products=[]; lastProductSig=""; renderGuestShop();
+        }
+      }catch(e){}
+      return;
+    }
     try{
-      // ORDERS - light, no receipt? receipt is inside but orders count small, ok
       const ro = await fetch(BASE+"/orders.json?t="+Date.now());
       const no = await ro.json();
       if(no){
@@ -350,15 +370,15 @@
           renderAdminOrders(); renderAdmin();
           if(isNew && hasNewPending){ beep(3); toast("🔥 NEW ORDER!"); const b=document.getElementById("orderBadge"); if(b) b.style.display="inline"; }
         }
-        if(session.role==="customer"){ renderOrders(); // Key ආවද check
+        if(session.role==="customer"){
+          renderOrders();
           const myDelivered = orders.filter(o=>norm(o.email)===norm(session.email)&&o.status==="Delivered");
           const prevDelivered = (window._prevDelivered||0);
-          if(myDelivered.length>prevDelivered){ beep(2); toast("🔑 KEY එක ආවා!"); }
+          if(firstLoadDone && myDelivered.length>prevDelivered && prevDelivered!==0){ beep(2); toast("🔑 KEY එක ආවා!"); }
           window._prevDelivered=myDelivered.length;
         }
         lastOrderIds=newIds;
       }
-      // CHATS - very light
       const rc = await fetch(BASE+"/chats.json?t="+Date.now());
       const nc = await rc.json();
       if(nc){
@@ -366,10 +386,9 @@
         const isNewChat = lastChatSig && sig!==lastChatSig;
         chats=nc; migrateChats(); saveLocal();
         if(session.role==="admin"){ renderAdminChatList(); if(activeChatEmail) renderAdminChatBox(); if(isNewChat){ beep(2); const b=document.getElementById("chatBadge"); if(b) b.style.display="inline"; } }
-        if(session.role==="customer"){ const before = document.getElementById("customerChatBox")?.innerHTML?.length||0; renderCustomerChat(); if(isNewChat && getChat(session.email).length && getChat(session.email).slice(-1)[0]?.from==="admin"){ beep(2); toast("💬 ADMIN Reply එකක් ආවා"); } }
+        if(session.role==="customer"){ renderCustomerChat(); if(isNewChat && getChat(session.email).length && getChat(session.email).slice(-1)[0]?.from==="admin"){ beep(2); toast("💬 ADMIN Reply එකක් ආවා"); } }
         lastChatSig=sig;
       }
-      // PRODUCTS - 1s, check id+online only, if changed reload full
       const rp = await fetch(BASE+"/products.json?t="+Date.now());
       const np = await rp.json();
       if(np){
@@ -379,7 +398,6 @@
           lastProductSig=sig;
           renderGuestShop(); renderShop();
           if(session.role==="admin") renderAdmin();
-          if(session.role==="customer") renderShop();
         }
       }
     }catch(e){}
@@ -409,7 +427,7 @@
     const el = document.getElementById("guestProducts"); if(!el) return;
     const q = (document.getElementById("guestSearch")?.value || "").toLowerCase();
     const list = products.filter(p => p.name.toLowerCase().includes(q));
-    if(!list.length){ el.innerHTML = "<p style='font-size:13px;opacity:.8;text-align:center;'>තවම Products නෑ 🔥</p>"; return; }
+    if(!list.length){ el.innerHTML = "<p style='font-size:13px;opacity:.8;text-align:center;'>තවම Products නෑ 🔥 ඉක්මනින්ම එනවා</p>"; return; }
     el.innerHTML = list.map(p => {
       const plans = getPlans(p); const isOpen = guestOpen === p.id; const canBuy = p.online && !p.update;
       return `<div class="product"><div style="position:relative;">${p.image ? `<img src="${p.image}">` : `<div style="height:220px;background:#111;border-radius:18px;"></div>`}<div class="product-badges">${p.online ? `<span class="badge-online">● ONLINE</span>` : ""}${p.update ? `<span class="badge-update"><span class="gear">⚙️</span> UPDATE</span>` : ""}</div></div><h3>${esc(p.name)}</h3>${tagsHTML(p)}${isOpen ? `<div class="purchase-header">PURCHASE KEY 🔑</div><div class="plan-list">${plans.map(pl => `<div class="plan-row"><div class="plan-left"><b>${esc(pl.label)}</b><span>LKR ${pl.price}</span></div><button class="get-btn" onclick="needLogin()">GET - LOGIN</button></div>`).join("")}</div>` : ``}<button class="main purchase-btn ${isOpen ? "close-btn" : ""}" ${!canBuy ? "disabled" : ""} onclick="toggleGuestPurchase('${p.id}')">${!canBuy ? "UNAVAILABLE" : (isOpen ? "CLOSE ▲" : "PURCHASE KEY 🔑")}</button></div>`;
@@ -417,8 +435,8 @@
   }
   function toggleGuestPurchase(id) { const p = products.find(x => x.id === id); if (!p || !p.online || p.update) { toast("Unavailable"); return; } guestOpen = guestOpen === id ? null : id; renderGuestShop(); }
   function adminTab(id) { ["admin-store","admin-add","admin-orders","admin-history","admin-bank","admin-chat","admin-profile"].forEach(x => { document.getElementById(x).hidden = x !== id; }); document.querySelectorAll("#adminBottom button").forEach(b => b.classList.remove("active")); const btn = document.getElementById("btn-"+id); if (btn) btn.classList.add("active"); if (id === "admin-store") renderAdmin(); if (id === "admin-orders") { renderAdminOrders(); const b=document.getElementById("orderBadge"); if(b) b.style.display="none"; } if (id === "admin-history") renderHistory(); if (id === "admin-chat") { renderAdminChatList(); const b=document.getElementById("chatBadge"); if(b) b.style.display="none"; } if (id === "admin-bank") { const b = bank || {}; document.getElementById("bn").value = b.name || ""; document.getElementById("ba").value = b.accountName || ""; document.getElementById("bnum").value = b.accountNumber || ""; document.getElementById("bb").value = b.branch || ""; document.getElementById("bi").value = b.instructions || ""; } }
-  async function login() { const email = norm(document.getElementById("le").value); const pass = document.getElementById("lp").value; if (email === norm(ADMIN_EMAIL) && pass === ADMIN_PASSWORD) { session = { email, role: "admin" }; sessionStorage.setItem("om_session", JSON.stringify(session)); showAdmin(); return; } const u = users.find(x => norm(x.email) === email && x.password === pass); if (!u) { toast("Invalid login"); return; } u.lastSeen = Date.now(); await save(); session = { email: u.email, role: "customer" }; sessionStorage.setItem("om_session", JSON.stringify(session)); showCustomer(); }
-  async function signupUser() { const name = document.getElementById("sn").value.trim(); const email = norm(document.getElementById("se").value); const pass = document.getElementById("sp").value; if (!name || !email || !pass) { toast("Fill all fields"); return; } if (pass.length < 6) { toast("Password minimum 6"); return; } if (email === norm(ADMIN_EMAIL) || users.some(x => norm(x.email) === email)) { toast("Email unavailable"); return; } users.push({ name, email, password: pass, photo: "", lastSeen: Date.now() }); await save(); toast("Account created. Login now."); authTab("login"); }
+  async function login() { const email = norm(document.getElementById("le").value); const pass = document.getElementById("lp").value; if (email === norm(ADMIN_EMAIL) && pass === ADMIN_PASSWORD) { session = { email, role: "admin" }; sessionStorage.setItem("om_session", JSON.stringify(session)); showAdmin(); return; } const u = users.find(x => norm(x.email) === email && x.password === pass); if (!u) { toast("Invalid login - Email / Password වැරදි"); return; } u.lastSeen = Date.now(); await save(); session = { email: u.email, role: "customer" }; sessionStorage.setItem("om_session", JSON.stringify(session)); showCustomer(); }
+  async function signupUser() { const name = document.getElementById("sn").value.trim(); const email = norm(document.getElementById("se").value); const pass = document.getElementById("sp").value; if (!name || !email || !pass) { toast("Fill all fields"); return; } if (pass.length < 6) { toast("Password minimum 6"); return; } if (email === norm(ADMIN_EMAIL) || users.some(x => norm(x.email) === email)) { toast("Email unavailable"); return; } users.push({ name, email, password: pass, photo: "", lastSeen: Date.now() }); await save(); toast("Account created ✅ Login වෙන්න"); authTab("login"); }
   function logout() { sessionStorage.removeItem("om_session"); session = null; hidePages(); document.getElementById("auth").hidden = false; document.getElementById("guestShop").hidden = false; renderGuestShop(); showNotice(); const sl = document.getElementById("slideshow"); if (sl) sl.style.display = "block"; }
   function showAdmin() { hidePages(); document.getElementById("admin").hidden = false; hideNotice(); adminTab("admin-store"); renderAdmin(); }
   function showCustomer() { hidePages(); document.getElementById("customer").hidden = false; hideNotice(); renderShop(); renderOrders(); renderBank(); loadProfile(); renderCustomerChat(); }
@@ -443,7 +461,7 @@
     if (plans.length === 0 && price) plans = [{ id: shortId(), label: "1 Key", price }];
     products.push({ id: shortId(), name, tags, price: plans[0]?.price || price, desc: "", image, online: document.getElementById("po").checked, update: document.getElementById("pu").checked, plans });
     tempPlans = []; renderTempPlans(); document.getElementById("pn").value=""; document.getElementById("ptags").value=""; document.getElementById("pp").value=""; document.getElementById("pi").value="";
-    await save(); renderAdmin(); renderShop(); renderGuestShop(); toast("Product saved ✅ LIVE in 1s"); adminTab("admin-store");
+    await save(); renderAdmin(); renderShop(); renderGuestShop(); toast("Product LIVE ✅ හැමෝටම 1s ඇතුලත පේනවා"); adminTab("admin-store");
   }
   async function delProduct(id) { if(!confirm("Delete?")) return; products = products.filter(p => p.id !== id); if(!deletedIds.includes(id)) deletedIds.push(id); await save(); renderAdmin(); renderShop(); renderGuestShop(); }
   async function toggleOnline(id) { const p = products.find(x => x.id === id); if (!p) return; p.online = !p.online; await save(); renderAdmin(); renderShop(); renderGuestShop(); }
@@ -480,7 +498,7 @@
     if (!wa || !f) { toast("Enter WhatsApp and receipt"); return; }
     const receipt = await compressImage(f, 500, 0.5);
     orders.push({ id: "OM-"+shortId(), email: session.email, customerName: customer()?.name || "", product: selected.name + " - " + selectedPlan.label + " x" + (selected.qty||1), productId: selected.id, price: selected.totalPrice, whatsapp: wa, receipt, created: Date.now(), deliveredAt: 0, status: "Pending Verification", key: "" });
-    await save(); closeModal(); renderOrders(); toast("Order sent ✅ ADMINට 1s ඇතුලත යනවා");
+    await save(); closeModal(); renderOrders(); toast("Order sent ✅ ADMINට 1s ඇතුලත යනවා + BEEP");
   }
   function renderAdminOrders() { const pending = orders.filter(o => o.status === "Pending Verification"); const el=document.getElementById("ao"); if(!el) return; el.innerHTML = pending.length ? pending.map(o => `<div class="card"><h3>${esc(o.product)}</h3><p>${esc(o.id)}</p><p>👤 ${esc(o.customerName || getCustomerName(o.email))}</p><p>📧 ${esc(o.email)}</p><p>📅 ${formatDateTime(o.created)}</p><p>WhatsApp: ${esc(o.whatsapp)}</p><p>LKR ${o.price}</p><p>Status: ${esc(o.status)}</p><img class="receiptImage" src="${o.receipt}"><input id="key${o.id}" placeholder="Enter Gaming Key"><button onclick="approve('${o.id}')">APPROVE & ASSIGN</button><button onclick="reject('${o.id}')">REJECT</button><button onclick="adminTab('admin-chat');openAdminChat('${esc(o.email)}')">💬 CHAT</button></div>`).join("") : "<p style='font-size:12px;opacity:.7;'>No pending orders</p>"; }
   function renderHistory() { const done = [...orders].filter(o => o.status === "Delivered" || o.status === "Rejected").sort((a,b)=> (b.deliveredAt||b.created) - (a.deliveredAt||a.created)); const el=document.getElementById("ah"); if(!el) return; el.innerHTML = done.length ? done.map(o => `<div class="card history-card"><h3>✅ ${esc(o.product)}</h3><div class="history-meta"><p>👤 <b>Customer:</b> ${esc(o.customerName || getCustomerName(o.email))}</p><p>📧 <b>Email:</b> ${esc(o.email)}</p><p>📅 <b>Order Date:</b> ${formatDateTime(o.created)}</p><p>🕒 <b>Key Sent:</b> ${o.deliveredAt ? formatDateTime(o.deliveredAt) : "-"}</p><p>🧾 <b>Order ID:</b> ${esc(o.id)}</p><p>💰 <b>Price:</b> LKR ${o.price}</p><p>📦 <b>Status:</b> ${esc(o.status)}</p></div>${o.key ? `<div class="history-key">🔑 <b>Sent Key:</b> ${esc(o.key)}</div>` : ""}<button onclick="adminTab('admin-chat');openAdminChat('${esc(o.email)}')">💬 CHAT</button></div>`).join("") : "<p style='font-size:12px;opacity:.7;'>History එක හිස්</p>"; }
@@ -488,7 +506,7 @@
   async function reject(id) { const o = orders.find(x => x.id === id); if (!o) return; o.status = "Rejected"; o.deliveredAt = Date.now(); await save(); renderAdmin(); renderAdminOrders(); renderHistory(); renderOrders(); }
   function renderOrders() { if (!session) return; const list = orders.filter(x => norm(x.email) === norm(session.email)); const el=document.getElementById("myorders"); if(!el) return; el.innerHTML = list.map(o => { const rem = Math.max(0, 900 - Math.floor((Date.now() - o.created) / 1000)); return `<div class="card"><h3>${esc(o.product)}</h3><p>Order: ${esc(o.id)}</p><p>LKR ${o.price}</p><p>Status: ${esc(o.status)}</p>${o.status === "Pending Verification" ? `<p>Estimated: ${Math.floor(rem / 60)}m ${rem % 60}s</p>` : ""}${o.status === "Delivered" ? `<p>GAMING KEY: <strong>${esc(o.key)}</strong></p><button onclick="copyKey('${o.id}')">COPY KEY</button>` : ""}</div>`; }).join(""); }
   function copyKey(id) { const o = orders.find(x => x.id === id); if (!o) return; navigator.clipboard.writeText(o.key).then(() => toast("Copied")).catch(() => toast("Copy unavailable")); }
-  async function saveBank() { bank = { name: document.getElementById("bn").value, accountName: document.getElementById("ba").value, accountNumber: document.getElementById("bnum").value, branch: document.getElementById("bb").value, instructions: document.getElementById("bi").value }; await save(); renderBank(); renderAdmin(); toast("Bank saved"); }
+  async function saveBank() { bank = { name: document.getElementById("bn").value, accountName: document.getElementById("ba").value, accountNumber: document.getElementById("bnum").value, branch: document.getElementById("bb").value, instructions: document.getElementById("bi").value }; await save(); renderBank(); renderAdmin(); toast("Bank saved ✅"); }
   function bankHTML() { return `<div class="card"><h3>${esc(bank.name || "Bank not configured")}</h3><p>${esc(bank.accountName || "")}</p><p>${esc(bank.accountNumber || "")}</p><p>${esc(bank.branch || "")}</p><p>${esc(bank.instructions || "")}</p></div>`; }
   function renderBank() { const el=document.getElementById("cb"); if(el) el.innerHTML = bankHTML(); }
   function loadProfile() {
@@ -507,17 +525,15 @@
   function openAdminChat(email) { activeChatEmail = email; const u = users.find(x=>norm(x.email)===norm(email)); document.getElementById("adminChatList").hidden = true; const w = document.getElementById("adminChatWindow"); w.hidden = false; document.getElementById("adminChatName").textContent = "💬 " + (u?.name||"Customer"); document.getElementById("adminChatEmail").textContent = "📧 " + email; renderAdminChatBox(); }
   function backToChatList() { activeChatEmail = null; document.getElementById("adminChatList").hidden = false; document.getElementById("adminChatWindow").hidden = true; renderAdminChatList(); }
   function renderAdminChatBox() { if (!activeChatEmail) return; const msgs = getChat(activeChatEmail); const box = document.getElementById("adminChatBox"); if(!box) return; box.innerHTML = msgs.length ? msgs.map(m => `<div class="chat-msg ${m.from==="admin"?"me":"other"}">${esc(m.text)}<small>${m.from==="admin"?"ADMIN OLIVER":""+esc(getCustomerName(activeChatEmail))} • ${formatTime(m.time)}</small></div>`).join("") : "<p style='font-size:12px;opacity:.7;text-align:center;'>No messages yet</p>"; box.scrollTop = box.scrollHeight; }
-  async function sendAdminChat() { if (!activeChatEmail) return; const inp = document.getElementById("adminChatInput"); const text = inp.value.trim(); if (!text) return; let arr = getChat(activeChatEmail); arr.push({from:"admin", text, time: Date.now()}); setChat(activeChatEmail, arr); inp.value=""; renderAdminChatBox(); await save(); toast("Sent ✅ 1s ඇතුලත යනවා"); }
+  async function sendAdminChat() { if (!activeChatEmail) return; const inp = document.getElementById("adminChatInput"); const text = inp.value.trim(); if (!text) return; let arr = getChat(activeChatEmail); arr.push({from:"admin", text, time: Date.now()}); setChat(activeChatEmail, arr); inp.value=""; renderAdminChatBox(); await save(); toast("Sent ✅"); }
   function renderCustomerChat() { if (!session) return; const msgs = getChat(session.email); const box = document.getElementById("customerChatBox"); if (!box) return; box.innerHTML = msgs.length ? msgs.map(m => `<div class="chat-msg ${m.from==="customer"?"me":"other"}">${esc(m.text)}<small>${m.from==="customer"?"You":"ADMIN OLIVER"} • ${formatTime(m.time)}</small></div>`).join("") : "<p style='font-size:12px;opacity:.7;text-align:center;'>Hi! Order එක ගැන අහන්න 💬</p>"; box.scrollTop = box.scrollHeight; }
   async function sendCustomerChat() { if (!session) return; const inp = document.getElementById("customerChatInput"); const text = inp.value.trim(); if (!text) return; let arr = getChat(session.email); arr.push({from:"customer", text, time: Date.now()}); setChat(session.email, arr); inp.value=""; renderCustomerChat(); await save(); toast("Sent 💬"); }
   function tab(id) { ["shop", "buy", "banktab", "chattab", "profile"].forEach(x => { document.getElementById(x).hidden = x !== id; }); const sl = document.getElementById("slideshow"); if (sl) sl.style.display = (id === "profile" || id === "chattab") ? "none" : "block"; if (id === "shop") renderShop(); if (id === "buy") renderOrders(); if (id === "banktab") renderBank(); if (id === "profile") loadProfile(); if (id === "chattab") renderCustomerChat(); }
   renderTempPlans(); renderGuestShop();
   loadFromCloud().then(() => { if (session) { hideNotice(); if (session.role === "admin") showAdmin(); else showCustomer(); } else { document.getElementById("auth").hidden = false; document.getElementById("guestShop").hidden = false; showNotice(); renderGuestShop(); } });
-  // 1 SECOND LIVE POLLING
   setInterval(poll1s, 1000);
   document.getElementById("adminChatInput")?.addEventListener("keydown", e => { if (e.key === "Enter") sendAdminChat(); });
   document.getElementById("customerChatInput")?.addEventListener("keydown", e => { if (e.key === "Enter") sendCustomerChat(); });
-  // Enable sound on first touch - Chrome rule
   document.addEventListener("click", ()=>{ if(soundOn && !audioCtx){ try{ audioCtx=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} } }, {once:true});
 </script>
 </body>
