@@ -346,7 +346,7 @@
       "auth/app-not-authorized": "Website domain is not authorized"
     };
 
-    toast(messages[error.code] || "Firebase Error: " + error.code);
+    toast("Firebase Error: " + (error.message || error.code || String(error)));
   }
 }
 
