@@ -276,11 +276,10 @@
   function resize() { c.width = innerWidth; c.height = innerHeight; } resize(); addEventListener('resize', resize);
   let particles = []; for (let i = 0; i < 90; i++) { particles.push({ x: Math.random() * innerWidth, y: Math.random() * innerHeight, r: Math.random() * 3 + 1, vy: -(Math.random() * 1.8 + 0.4), vx: (Math.random() - 0.5) * 0.8, life: Math.random() }); }
   function drawFire() { ctx.clearRect(0, 0, c.width, c.height); particles.forEach(p => { p.y += p.vy; p.x += p.vx + Math.sin(p.y * 0.02) * 0.5; p.life -= 0.003; if (p.y < -10 || p.life <= 0) { p.y = c.height + 10; p.x = Math.random() * c.width; p.life = 1; p.r = Math.random() * 3 + 1; } const grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 4); grad.addColorStop(0, 'rgba(255,220,0,0.9)'); grad.addColorStop(0.4, 'rgba(255,106,0,0.7)'); grad.addColorStop(1, 'rgba(255,30,0,0)'); ctx.fillStyle = grad; ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 4, 0, Math.PI * 2); ctx.fill(); }); requestAnimationFrame(drawFire); } drawFire();
-</script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
-<script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
+<script>
   const welcomeText = "Welcome srilanka free fire players 🇱🇰"; let wi = 0, wDel = false;
   setInterval(() => { const el = document.getElementById('welcomeType'); if (!el) return; if (!wDel) { wi++; el.textContent = welcomeText.slice(0, wi); if (wi >= welcomeText.length) wDel = true; } else { wi--; el.textContent = welcomeText.slice(0, wi); if (wi <= 0) wDel = false; } }, 90);
   // Firebase Authentication configuration
