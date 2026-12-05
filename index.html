@@ -280,6 +280,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
   const welcomeText = "Welcome srilanka free fire players 🇱🇰"; let wi = 0, wDel = false;
   setInterval(() => { const el = document.getElementById('welcomeType'); if (!el) return; if (!wDel) { wi++; el.textContent = welcomeText.slice(0, wi); if (wi >= welcomeText.length) wDel = true; } else { wi--; el.textContent = welcomeText.slice(0, wi); if (wi <= 0) wDel = false; } }, 90);
   // Firebase Authentication configuration
