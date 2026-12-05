@@ -317,25 +317,38 @@
   function authTab(t) { document.getElementById("login").hidden = t !== "login"; document.getElementById("signup").hidden = t !== "signup"; }
   function hidePages() { ["auth", "admin", "customer"].forEach(x => document.getElementById(x).hidden = true); }
   function adminTab(id) { ["admin-store","admin-add","admin-orders","admin-history","admin-bank","admin-chat","admin-profile"].forEach(x => { document.getElementById(x).hidden = x !== id; }); document.querySelectorAll("#adminBottom button").forEach(b => b.classList.remove("active")); const btn = document.getElementById("btn-"+id); if (btn) btn.classList.add("active"); if (id === "admin-store") renderAdmin(); if (id === "admin-orders") renderAdminOrders(); if (id === "admin-history") renderHistory(); if (id === "admin-chat") renderAdminChatList(); if (id === "admin-bank") { const b = bank || {}; document.getElementById("bn").value = b.name || ""; document.getElementById("ba").value = b.accountName || ""; document.getElementById("bnum").value = b.accountNumber || ""; document.getElementById("bb").value = b.branch || ""; document.getElementById("bi").value = b.instructions || ""; } }
-  async function login() {
-    const email = document.getElementById("le").value.trim();
-    const pass = document.getElementById("lp").value;
-    if (!email || !pass) { toast("Enter email and password"); return; }
-    try {
-      await auth.signInWithEmailAndPassword(email, pass);
-      // The Firebase auth listener below decides whether this is Admin or Customer.
-    } catch (error) {
-      console.error("Firebase login error:", error);
-      const messages = {
-        "auth/invalid-email": "Invalid email address",
-        "auth/user-not-found": "Account not found. Please sign up first.",
-        "auth/wrong-password": "Incorrect password",
-        "auth/invalid-credential": "Email or password is incorrect",
-        "auth/too-many-requests": "Too many attempts. Try again later."
-      };
-      toast(messages[error.code] || "Login failed. Check your connection and try again.");
-    }
+  
+ async function login() {
+  const email = document.getElementById("le").value.trim();
+  const pass = document.getElementById("lp").value;
+
+  if (!email || !pass) {
+    toast("Enter email and password");
+    return;
   }
+
+  try {
+    await auth.signInWithEmailAndPassword(email, pass);
+    toast("Login successful!");
+
+  } catch (error) {
+    console.error("Firebase Login Error:", error);
+
+    const messages = {
+      "auth/invalid-email": "Invalid email address",
+      "auth/user-not-found": "Account not found",
+      "auth/wrong-password": "Incorrect password",
+      "auth/invalid-credential": "Email or password is incorrect",
+      "auth/too-many-requests": "Too many attempts. Try later",
+      "auth/network-request-failed": "Internet connection failed",
+      "auth/operation-not-allowed": "Email/Password login is disabled",
+      "auth/invalid-api-key": "Firebase API Key is incorrect",
+      "auth/app-not-authorized": "Website domain is not authorized"
+    };
+
+    toast(messages[error.code] || "Firebase Error: " + error.code);
+  }
+}
 
   async function signupUser() {
     const name = document.getElementById("sn").value.trim();
