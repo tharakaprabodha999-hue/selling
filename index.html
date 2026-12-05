@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+ <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -277,19 +277,38 @@
   let particles = []; for (let i = 0; i < 90; i++) { particles.push({ x: Math.random() * innerWidth, y: Math.random() * innerHeight, r: Math.random() * 3 + 1, vy: -(Math.random() * 1.8 + 0.4), vx: (Math.random() - 0.5) * 0.8, life: Math.random() }); }
   function drawFire() { ctx.clearRect(0, 0, c.width, c.height); particles.forEach(p => { p.y += p.vy; p.x += p.vx + Math.sin(p.y * 0.02) * 0.5; p.life -= 0.003; if (p.y < -10 || p.life <= 0) { p.y = c.height + 10; p.x = Math.random() * c.width; p.life = 1; p.r = Math.random() * 3 + 1; } const grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 4); grad.addColorStop(0, 'rgba(255,220,0,0.9)'); grad.addColorStop(0.4, 'rgba(255,106,0,0.7)'); grad.addColorStop(1, 'rgba(255,30,0,0)'); ctx.fillStyle = grad; ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 4, 0, Math.PI * 2); ctx.fill(); }); requestAnimationFrame(drawFire); } drawFire();
 </script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script>
   const welcomeText = "Welcome srilanka free fire players 🇱🇰"; let wi = 0, wDel = false;
   setInterval(() => { const el = document.getElementById('welcomeType'); if (!el) return; if (!wDel) { wi++; el.textContent = welcomeText.slice(0, wi); if (wi >= welcomeText.length) wDel = true; } else { wi--; el.textContent = welcomeText.slice(0, wi); if (wi <= 0) wDel = false; } }, 90);
+  // Firebase Authentication configuration
+  const firebaseConfig = {
+    apiKey: "AIzaSyAAO_7bp9-QugJBLHqO7HS6lDmhhfilmk",
+    authDomain: "oliver-modz-9e1fe.firebaseapp.com",
+    projectId: "oliver-modz-9e1fe",
+    storageBucket: "oliver-modz-9e1fe.firebasestorage.app",
+    messagingSenderId: "934642401918",
+    appId: "1:934642401918:web:2b8cf8bbfacd0ec40f8e2f",
+    measurementId: "G-JKYRD3LQ73"
+  };
+  if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+  const auth = firebase.auth();
+  const ADMIN_UID = "jqP7SbDGYfgMnarcFjeVTyIYoFp1";
   const ADMIN_EMAIL = "tharakaprabodha999@gmail.com";
-  const ADMIN_PASSWORD = "Oliver@2006";
+
   let users = JSON.parse(localStorage.getItem("om_users") || "[]");
+  // Old local-only passwords are no longer used or retained.
+  users.forEach(u => { if (u && Object.prototype.hasOwnProperty.call(u, "password")) delete u.password; });
   let products = JSON.parse(localStorage.getItem("om_products") || "[]");
   let orders = JSON.parse(localStorage.getItem("om_orders") || "[]");
   let bank = JSON.parse(localStorage.getItem("om_bank") || "{}");
   let chats = JSON.parse(localStorage.getItem("om_chats") || "{}");
-  let session = JSON.parse(sessionStorage.getItem("om_session") || "null");
+  let session = null;
   let selected = null; let selectedPlan = null; let tempPlans = []; let qtyMap = {}; let openProduct = null; let activeChatEmail = null;
   function save() { localStorage.setItem("om_users", JSON.stringify(users)); localStorage.setItem("om_products", JSON.stringify(products)); localStorage.setItem("om_orders", JSON.stringify(orders)); localStorage.setItem("om_bank", JSON.stringify(bank)); localStorage.setItem("om_chats", JSON.stringify(chats)); }
+  // Persist the removal of legacy plaintext customer passwords from this browser.
+  save();
   function toast(m) { const t = document.getElementById("toast"); t.textContent = m; t.style.display = "block"; setTimeout(() => t.style.display = "none", 2500); }
   function esc(s) { return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
   function read(f) { return new Promise((resolve, reject) => { const r = new FileReader(); r.onload = () => resolve(r.result); r.onerror = reject; r.readAsDataURL(f); }); }
@@ -298,12 +317,59 @@
   function authTab(t) { document.getElementById("login").hidden = t !== "login"; document.getElementById("signup").hidden = t !== "signup"; }
   function hidePages() { ["auth", "admin", "customer"].forEach(x => document.getElementById(x).hidden = true); }
   function adminTab(id) { ["admin-store","admin-add","admin-orders","admin-history","admin-bank","admin-chat","admin-profile"].forEach(x => { document.getElementById(x).hidden = x !== id; }); document.querySelectorAll("#adminBottom button").forEach(b => b.classList.remove("active")); const btn = document.getElementById("btn-"+id); if (btn) btn.classList.add("active"); if (id === "admin-store") renderAdmin(); if (id === "admin-orders") renderAdminOrders(); if (id === "admin-history") renderHistory(); if (id === "admin-chat") renderAdminChatList(); if (id === "admin-bank") { const b = bank || {}; document.getElementById("bn").value = b.name || ""; document.getElementById("ba").value = b.accountName || ""; document.getElementById("bnum").value = b.accountNumber || ""; document.getElementById("bb").value = b.branch || ""; document.getElementById("bi").value = b.instructions || ""; } }
-  function login() { const email = document.getElementById("le").value.trim(); const pass = document.getElementById("lp").value; if (email === ADMIN_EMAIL && pass === ADMIN_PASSWORD) { session = { email, role: "admin" }; sessionStorage.setItem("om_session", JSON.stringify(session)); showAdmin(); return; } const u = users.find(x => x.email === email && x.password === pass); if (!u) { toast("Invalid login"); return; } session = { email, role: "customer" }; sessionStorage.setItem("om_session", JSON.stringify(session)); showCustomer(); }
-  function signupUser() { const name = document.getElementById("sn").value.trim(); const email = document.getElementById("se").value.trim(); const pass = document.getElementById("sp").value; if (!name || !email || !pass) { toast("Fill all fields"); return; } if (pass.length < 6) { toast("Password minimum 6 characters"); return; } if (email === ADMIN_EMAIL || users.some(x => x.email === email)) { toast("Email unavailable"); return; } users.push({ name, email, password: pass, photo: "" }); save(); toast("Account created. Login now."); authTab("login"); }
-  function logout() { sessionStorage.removeItem("om_session"); session = null; hidePages(); document.getElementById("auth").hidden = false; showNotice(); const sl = document.getElementById("slideshow"); if (sl) sl.style.display = "block"; }
+  async function login() {
+    const email = document.getElementById("le").value.trim();
+    const pass = document.getElementById("lp").value;
+    if (!email || !pass) { toast("Enter email and password"); return; }
+    try {
+      await auth.signInWithEmailAndPassword(email, pass);
+      // The Firebase auth listener below decides whether this is Admin or Customer.
+    } catch (error) {
+      console.error("Firebase login error:", error);
+      const messages = {
+        "auth/invalid-email": "Invalid email address",
+        "auth/user-not-found": "Account not found. Please sign up first.",
+        "auth/wrong-password": "Incorrect password",
+        "auth/invalid-credential": "Email or password is incorrect",
+        "auth/too-many-requests": "Too many attempts. Try again later."
+      };
+      toast(messages[error.code] || "Login failed. Check your connection and try again.");
+    }
+  }
+
+  async function signupUser() {
+    const name = document.getElementById("sn").value.trim();
+    const email = document.getElementById("se").value.trim();
+    const pass = document.getElementById("sp").value;
+    if (!name || !email || !pass) { toast("Fill all fields"); return; }
+    if (pass.length < 6) { toast("Password minimum 6 characters"); return; }
+    if (email.toLowerCase() === ADMIN_EMAIL.toLowerCase()) { toast("This email is reserved for Admin"); return; }
+    try {
+      const result = await auth.createUserWithEmailAndPassword(email, pass);
+      await result.user.updateProfile({ displayName: name });
+      const existing = users.find(x => x.uid === result.user.uid || x.email === email);
+      if (existing) { existing.uid = result.user.uid; existing.name = name; }
+      else users.push({ uid: result.user.uid, name, email, photo: "" });
+      save();
+      toast("Account created successfully");
+    } catch (error) {
+      console.error("Firebase signup error:", error);
+      const messages = {
+        "auth/email-already-in-use": "This email already has an account. Please login.",
+        "auth/invalid-email": "Invalid email address",
+        "auth/weak-password": "Password must be at least 6 characters"
+      };
+      toast(messages[error.code] || "Account creation failed. Try again.");
+    }
+  }
+
+  async function logout() {
+    try { await auth.signOut(); }
+    catch (error) { console.error("Firebase logout error:", error); toast("Logout failed"); }
+  }
   function showAdmin() { hidePages(); document.getElementById("admin").hidden = false; hideNotice(); adminTab("admin-store"); renderAdmin(); }
   function showCustomer() { hidePages(); document.getElementById("customer").hidden = false; hideNotice(); renderShop(); renderOrders(); renderBank(); loadProfile(); renderCustomerChat(); }
-  function customer() { return users.find(x => x.email === session?.email); }
+  function customer() { return users.find(x => x.uid === session?.uid || x.email === session?.email); }
   function formatDateTime(t) { const d = new Date(t); const date = d.toLocaleDateString("en-GB", {day:"2-digit",month:"2-digit",year:"numeric"}); const time = d.toLocaleTimeString([], {hour:"2-digit",minute:"2-digit",hour12:true}); return date + " • " + time; }
   function formatTime(t) { const d = new Date(t); return d.toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"}); }
   function getCustomerName(email) { const u = users.find(x=>x.email===email); return u ? u.name : "Customer"; }
@@ -392,7 +458,21 @@
     u.photo = await read(f); save(); loadProfile(); toast("Profile photo updated 📷");
   }
   async function saveProfile() { const u = customer(); if (!u) return; u.name = document.getElementById("profileName").value; const f = document.getElementById("profilePhoto").files[0]; if (f) { if (f.size > 1000000) { toast("Image limit 1MB"); return; } u.photo = await read(f); } save(); loadProfile(); toast("Profile saved"); }
-  function changePassword() { const u = customer(); if (!u) return; const p = document.getElementById("newPassword").value; if (p.length < 6) { toast("Minimum 6 characters"); return; } u.password = p; save(); toast("Demo password changed"); }
+  async function changePassword() {
+    const p = document.getElementById("newPassword").value;
+    if (p.length < 6) { toast("Minimum 6 characters"); return; }
+    const currentUser = auth.currentUser;
+    if (!currentUser) { toast("Please login again"); return; }
+    try {
+      await currentUser.updatePassword(p);
+      document.getElementById("newPassword").value = "";
+      toast("Firebase password updated successfully");
+    } catch (error) {
+      console.error("Firebase password update error:", error);
+      if (error.code === "auth/requires-recent-login") toast("Please logout and login again, then change password");
+      else toast("Password update failed. Try again.");
+    }
+  }
   function chatListEmails() { const emails = [...new Set([...users.map(u=>u.email), ...orders.map(o=>o.email), ...Object.keys(chats)])]; return emails; }
   function renderAdminChatList() { const list = chatListEmails(); document.getElementById("adminChatList").innerHTML = list.length ? list.map(email => { const u = users.find(x=>x.email===email); const msgs = chats[email]||[]; const last = msgs[msgs.length-1]; return `<div class="chat-list-item" onclick="openAdminChat('${esc(email)}')"><div class="chat-avatar">${u?.photo ? `<img src="${u.photo}">` : esc((u?.name||email).charAt(0).toUpperCase())}</div><div style="flex:1;"><b>${esc(u?.name||"Customer")}</b><span>📧 ${esc(email)}</span><span>Orders: ${orders.filter(o=>o.email===email).length}</span><span>${last ? esc(last.text) : "No messages yet - Tap to chat"}</span></div><span>💬</span></div>`; }).join("") : "<p style='font-size:12px;opacity:.7;'>No customers yet</p>"; document.getElementById("adminChatWindow").hidden = true; document.getElementById("adminChatList").hidden = false; }
   function openAdminChat(email) { activeChatEmail = email; const u = users.find(x=>x.email===email); document.getElementById("adminChatList").hidden = true; const w = document.getElementById("adminChatWindow"); w.hidden = false; document.getElementById("adminChatName").textContent = "💬 " + (u?.name||"Customer"); document.getElementById("adminChatEmail").textContent = "📧 " + email + " • 👤 " + (u?.name||"Customer"); renderAdminChatBox(); }
@@ -408,7 +488,37 @@
     if (id === "shop") renderShop(); if (id === "buy") renderOrders(); if (id === "banktab") renderBank(); if (id === "profile") loadProfile(); if (id === "chattab") renderCustomerChat();
   }
   renderTempPlans();
-  if (session) { hideNotice(); if (session.role === "admin") showAdmin(); else showCustomer(); } else { document.getElementById("auth").hidden = false; showNotice(); }
+  // Firebase is the source of truth for signed-in sessions; no browser-stored admin password/session.
+  hidePages();
+  document.getElementById("auth").hidden = false;
+  showNotice();
+  auth.onAuthStateChanged(async firebaseUser => {
+    if (!firebaseUser) {
+      session = null;
+      hidePages();
+      document.getElementById("auth").hidden = false;
+      showNotice();
+      const sl = document.getElementById("slideshow"); if (sl) sl.style.display = "block";
+      return;
+    }
+    const isAdmin = firebaseUser.uid === ADMIN_UID;
+    session = { uid: firebaseUser.uid, email: firebaseUser.email, role: isAdmin ? "admin" : "customer" };
+    if (isAdmin) {
+      showAdmin();
+    } else {
+      let profile = users.find(x => x.uid === firebaseUser.uid || x.email === firebaseUser.email);
+      if (!profile) {
+        profile = { uid: firebaseUser.uid, name: firebaseUser.displayName || (firebaseUser.email || "Customer").split("@")[0], email: firebaseUser.email, photo: firebaseUser.photoURL || "" };
+        users.push(profile);
+      } else {
+        profile.uid = firebaseUser.uid;
+        profile.email = firebaseUser.email;
+        if (!profile.name) profile.name = firebaseUser.displayName || "Customer";
+      }
+      save();
+      showCustomer();
+    }
+  });
   setInterval(() => { if (session?.role === "customer" && !document.getElementById("buy").hidden) renderOrders(); if (session?.role === "customer" && !document.getElementById("chattab").hidden) renderCustomerChat(); if (session?.role === "admin" && activeChatEmail) renderAdminChatBox(); }, 2000);
   document.getElementById("adminChatInput")?.addEventListener("keydown", e => { if (e.key === "Enter") sendAdminChat(); });
   document.getElementById("customerChatInput")?.addEventListener("keydown", e => { if (e.key === "Enter") sendCustomerChat(); });
