@@ -304,7 +304,7 @@
   let users = JSON.parse(localStorage.getItem("om_users") || "[]");
   // Old local-only passwords are no longer used or retained.
   users.forEach(u => { if (u && Object.prototype.hasOwnProperty.call(u, "password")) delete u.password; });
-  let products = [];let productsUnsubscribe = null;
+  let products = []; let productsUnsubscribe = null;
   let orders = JSON.parse(localStorage.getItem("om_orders") || "[]");
   let bank = JSON.parse(localStorage.getItem("om_bank") || "{}");
   let chats = JSON.parse(localStorage.getItem("om_chats") || "{}");
