@@ -421,18 +421,71 @@
   function getTags(p) { if (p.tags && p.tags.length) return p.tags; return []; }
   function tagsHTML(p) { const tags = getTags(p); if (!tags.length) return ""; return `<div class="tag-list">${tags.map(t => `<span class="tag-chip">${esc(t)}</span>`).join("")}</div>`; }
   async function addProduct() {
-    const name = document.getElementById("pn").value.trim(); const price = Number(document.getElementById("pp").value) || 0; const f = document.getElementById("pi").files[0];
+    const name = document.getElementById("pn").value.trim();
+    const price = Number(document.getElementById("pp").value) || 0;
+    const f = document.getElementById("pi").files[0];
+
     const tagsRaw = document.getElementById("ptags").value.trim();
     const tags = tagsRaw ? tagsRaw.split(",").map(s => s.trim()).filter(Boolean) : [];
-    if (!name) { toast("Enter product name"); return; }
-    if (!price && tempPlans.length === 0) { toast("Enter base price OR add a plan"); return; }
-    let image = ""; if (f) { if (f.size > 1000000) { toast("Image limit 1MB"); return; } image = await read(f); }
+
+    if (!name) {
+        toast("Enter product name");
+        return;
+    }
+
+    if (!price && tempPlans.length === 0) {
+        toast("Enter base price OR add a plan");
+        return;
+    }
+
+    let image = "";
+
+    if (f) {
+        if (f.size > 500000) {
+            toast("Image limit 500KB");
+            return;
+        }
+
+        image = await read(f);
+    }
+
     let plans = [...tempPlans];
-    if (plans.length === 0 && price) plans = [{ id: Date.now().toString(), label: "1 Key", price }];
-    products.push({ id: Date.now().toString(), name, tags, price: plans[0]?.price || price, desc: "", image, online: document.getElementById("po").checked, update: document.getElementById("pu").checked, plans });
-    tempPlans = []; renderTempPlans(); document.getElementById("pn").value=""; document.getElementById("ptags").value=""; document.getElementById("pp").value="";
-    save(); renderAdmin(); renderShop(); toast("Product + Titles added"); adminTab("admin-store");
-  }
+
+    if (plans.length === 0 && price) {
+        plans = [{ id: Date.now().toString(), label: "1 Key", price }];
+    }
+
+    const product = {
+        id: Date.now().toString(),
+        name,
+        tags,
+        price: plans[0]?.price || price,
+        desc: "",
+        image,
+        online: document.getElementById("po").checked,
+        update: document.getElementById("pu").checked,
+        plans
+    };
+
+    try {
+        await db.collection("products").doc(String(product.id)).set(product);
+
+        tempPlans = [];
+        renderTempPlans();
+
+        document.getElementById("pn").value = "";
+        document.getElementById("ptags").value = "";
+        document.getElementById("pp").value = "";
+
+        toast("Product + Titles added");
+        adminTab("admin-store");
+
+    } catch (error) {
+        console.error("Add Product Error:", error);
+        toast("Product save failed: " + error.message);
+    }
+}
+
   function delProduct(id) { products = products.filter(p => p.id !== id); save(); renderAdmin(); renderShop(); }
   function toggleOnline(id) { const p = products.find(x => x.id === id); if (!p) return; p.online = !p.online; save(); renderAdmin(); renderShop(); }
   function toggleUpdate(id) { const p = products.find(x => x.id === id); if (!p) return; p.update = !p.update; save(); renderAdmin(); renderShop(); }
