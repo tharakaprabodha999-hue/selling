@@ -535,6 +535,10 @@
   showNotice();
   auth.onAuthStateChanged(async firebaseUser => {
     if (!firebaseUser) {
+       if (productsUnsubscribe) {
+    productsUnsubscribe();
+    productsUnsubscribe = null;  
+    }
       session = null;
       hidePages();
       document.getElementById("auth").hidden = false;
