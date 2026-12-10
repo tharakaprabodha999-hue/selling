@@ -486,9 +486,43 @@
     }
 }
 
-  function delProduct(id) { products = products.filter(p => p.id !== id); save(); renderAdmin(); renderShop(); }
-  function toggleOnline(id) { const p = products.find(x => x.id === id); if (!p) return; p.online = !p.online; save(); renderAdmin(); renderShop(); }
-  function toggleUpdate(id) { const p = products.find(x => x.id === id); if (!p) return; p.update = !p.update; save(); renderAdmin(); renderShop(); }
+   async function delProduct(id) {
+    try {
+        await db.collection("products").doc(String(id)).delete();
+        toast("Product deleted");
+    } catch (error) {
+        console.error("Delete Product Error:", error);
+        toast("Delete failed: " + error.message);
+    }
+}
+
+async function toggleOnline(id) {
+    const p = products.find(x => String(x.id) === String(id));
+    if (!p) return;
+
+    try {
+        await db.collection("products").doc(String(id)).update({
+            online: !p.online
+        });
+    } catch (error) {
+        console.error("Toggle Online Error:", error);
+        toast("Update failed: " + error.message);
+    }
+}
+
+async function toggleUpdate(id) {
+    const p = products.find(x => String(x.id) === String(id));
+    if (!p) return;
+
+    try {
+        await db.collection("products").doc(String(id)).update({
+            update: !p.update
+        });
+    } catch (error) {
+        console.error("Toggle Update Error:", error);
+        toast("Update failed: " + error.message);
+    }
+}
   function renderAdmin() {
     document.getElementById("tc").textContent = users.length; document.getElementById("oc").textContent = "Demo";
     document.getElementById("ks").textContent = orders.filter(x => x.status === "Delivered").length;
