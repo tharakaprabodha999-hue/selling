@@ -177,7 +177,7 @@
 
 <section id="admin" class="page" hidden>
   <h2>ADMIN DASHBOARD</h2>
-  <div class="stats"><div class="stat">Customers<h2 id="tc">0</h2></div><div class="stat">Online<h2 id="oc">Demo</h2></div><div class="stat">Gaming Keys Sold<h2 id="ks">0</h2></div><div class="stat">Revenue<h2 id="rv">LKR 0</h2></div></div>
+  <div class="stats"><div class="stat">Customers<h2 id="tc">0</h2></div><div class="stat">Online<h2 id="oc">0</h2></div><div class="stat">Gaming Keys Sold<h2 id="ks">0</h2></div><div class="stat">Revenue<h2 id="rv">LKR 0</h2></div></div>
 
   <div id="admin-store">
     <div class="panel"><h3>STORE - ADDED PRODUCTS</h3><div id="ap"></div></div>
@@ -476,9 +476,24 @@ function stopOnlineCount() {
   }
 
   async function logout() {
-    try { await auth.signOut(); }
-    catch (error) { console.error("Firebase logout error:", error); toast("Logout failed"); }
+  try {
+    stopCustomerPresenceTimer();
+    stopOnlineCount();
+
+    if (session?.role === "customer" && session.uid) {
+      try {
+        await db.collection("presence").doc(session.uid).delete();
+      } catch (error) {
+        console.error("Presence Delete Error:", error);
+      }
+    }
+
+    await auth.signOut();
+  } catch (error) {
+    console.error("Firebase logout error:", error);
+    toast("Logout failed");
   }
+}
   function showAdmin() { hidePages(); document.getElementById("admin").hidden = false; hideNotice(); adminTab("admin-store"); renderAdmin(); }
   function showCustomer() { hidePages(); document.getElementById("customer").hidden = false; hideNotice(); renderShop(); renderOrders(); renderBank(); loadProfile(); renderCustomerChat(); }
   function customer() { return users.find(x => x.uid === session?.uid || x.email === session?.email); }
@@ -595,7 +610,7 @@ async function toggleUpdate(id) {
     }
 }
   function renderAdmin() {
-    document.getElementById("tc").textContent = users.length; document.getElementById("oc").textContent = "Demo";
+    document.getElementById("tc").textContent = users.length;
     document.getElementById("ks").textContent = orders.filter(x => x.status === "Delivered").length;
     document.getElementById("rv").textContent = "LKR " + orders.filter(x => x.status === "Delivered").reduce((a, x) => a + x.price, 0);
     document.getElementById("ap").innerHTML = products.map(p => `<div class="card">${p.image ? `<img src="${p.image}" class="receiptImage">` : ""}<h3>${esc(p.name)}</h3>${tagsHTML(p)}<div class="plan-mini">${getPlans(p).map(pl => `<span class="plan-chip">${esc(pl.label)} - <span>LKR ${pl.price}</span></span>`).join("")}</div><p>${p.online ? "ONLINE" : "OFFLINE"} | ${p.update ? "UPDATE" : "NORMAL"}</p><button onclick="toggleOnline('${p.id}')">Toggle Online</button><button onclick="toggleUpdate('${p.id}')">Toggle Update</button><button onclick="delProduct('${p.id}')">DELETE</button></div>`).join("");
@@ -693,6 +708,8 @@ async function toggleUpdate(id) {
   showNotice();
   auth.onAuthStateChanged(async firebaseUser => {
     if (!firebaseUser) {
+      stopCustomerPresenceTimer();
+      stopOnlineCount(); 
        if (productsUnsubscribe) {
     productsUnsubscribe();
     productsUnsubscribe = null;  
@@ -709,6 +726,7 @@ async function toggleUpdate(id) {
      loadProductsFromFirebase();
     if (isAdmin) {
       showAdmin();
+      startOnlineCount();
     } else {
       let profile = users.find(x => x.uid === firebaseUser.uid || x.email === firebaseUser.email);
       if (!profile) {
@@ -721,6 +739,7 @@ async function toggleUpdate(id) {
       }
       save();
       showCustomer();
+      startCustomerPresence(); 
     }
   });
   setInterval(() => { if (session?.role === "customer" && !document.getElementById("buy").hidden) renderOrders(); if (session?.role === "customer" && !document.getElementById("chattab").hidden) renderCustomerChat(); if (session?.role === "admin" && activeChatEmail) renderAdminChatBox(); }, 2000);
