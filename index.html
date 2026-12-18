@@ -309,6 +309,77 @@
   let bank = JSON.parse(localStorage.getItem("om_bank") || "{}");
   let chats = JSON.parse(localStorage.getItem("om_chats") || "{}");
   let session = null;
+  
+let presenceTimer = null;
+let onlineCountTimer = null;
+
+async function updateCustomerPresence() {
+  if (session?.role !== "customer" || !auth.currentUser) return;
+
+  const u = customer();
+
+  try {
+    await db.collection("presence").doc(session.uid).set({
+      uid: session.uid,
+      email: session.email || "",
+      name: u?.name || auth.currentUser.displayName || "Customer",
+      lastSeen: firebase.firestore.FieldValue.serverTimestamp()
+    }, { merge: true });
+  } catch (error) {
+    console.error("Presence Update Error:", error);
+  }
+}
+
+function startCustomerPresence() {
+  if (presenceTimer) clearInterval(presenceTimer);
+
+  updateCustomerPresence();
+  presenceTimer = setInterval(updateCustomerPresence, 20000);
+}
+
+function stopCustomerPresenceTimer() {
+  if (presenceTimer) {
+    clearInterval(presenceTimer);
+    presenceTimer = null;
+  }
+}
+
+async function refreshOnlineCount() {
+  if (session?.role !== "admin") return;
+
+  try {
+    const cutoff = firebase.firestore.Timestamp.fromMillis(
+      Date.now() - 60000
+    );
+
+    const snapshot = await db.collection("presence")
+      .where("lastSeen", ">", cutoff)
+      .get();
+
+    const el = document.getElementById("oc");
+    if (el) el.textContent = snapshot.size;
+
+  } catch (error) {
+    console.error("Online Count Error:", error);
+    const el = document.getElementById("oc");
+    if (el) el.textContent = "—";
+  }
+}
+
+function startOnlineCount() {
+  if (onlineCountTimer) clearInterval(onlineCountTimer);
+
+  refreshOnlineCount();
+  onlineCountTimer = setInterval(refreshOnlineCount, 15000);
+}
+
+function stopOnlineCount() {
+  if (onlineCountTimer) {
+    clearInterval(onlineCountTimer);
+    onlineCountTimer = null;
+  }
+}
+
   let selected = null; let selectedPlan = null; let tempPlans = []; let qtyMap = {}; let openProduct = null; let activeChatEmail = null;
   function save() {
   localStorage.setItem("om_users", JSON.stringify(users));
