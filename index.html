@@ -641,13 +641,72 @@ async function toggleUpdate(id) {
     document.getElementById("bk").innerHTML = bankHTML(); document.getElementById("modal").hidden = false;
   }
   function closeModal() { document.getElementById("modal").hidden = true; }
-  async function submitOrder() {
-    if (!selected || !selectedPlan) return; const wa = document.getElementById("wa").value.trim(); const f = document.getElementById("rec").files[0];
-    if (!wa || !f) { toast("Enter WhatsApp and receipt"); return; } if (f.size > 1000000) { toast("Receipt limit 1MB"); return; }
-    const receipt = await read(f);
-    orders.push({ id: "OM-" + Date.now(), email: session.email, customerName: customer()?.name || "", product: selected.name + " - " + selectedPlan.label + " x" + (selected.qty||1), productId: selected.id, price: selected.totalPrice, whatsapp: wa, receipt, created: Date.now(), deliveredAt: 0, status: "Pending Verification", key: "" });
-    save(); closeModal(); renderOrders(); toast("Order submitted");
+  
+async function submitOrder() {
+  if (!selected || !selectedPlan) return;
+
+  const authUser = firebase.auth().currentUser;
+
+  if (!authUser) {
+    toast("Please login first");
+    return;
   }
+
+  const wa = document.getElementById("wa").value.trim();
+  const f = document.getElementById("rec").files[0];
+
+  if (!wa || !f) {
+    toast("Enter WhatsApp and receipt");
+    return;
+  }
+
+  if (!f.type.startsWith("image/")) {
+    toast("Please select a receipt image");
+    return;
+  }
+
+  if (f.size > 500000) {
+    toast("Receipt limit 500KB");
+    return;
+  }
+
+  try {
+    const receipt = await read(f);
+
+    const orderId = "OM-" + Date.now();
+
+    const orderData = {
+      id: orderId,
+      uid: authUser.uid,
+      email: authUser.email,
+      customerName: customer()?.name || "",
+      product: selected.name + " - " + selectedPlan.label + " x" + (selectedPlan.qty || 1),
+      productId: String(selected.id),
+      price: Number(selected.totalPrice),
+      whatsapp: wa,
+      receipt: receipt,
+      created: Date.now(),
+      deliveredAt: 0,
+      status: "Pending Verification",
+      key: ""
+    };
+
+    await firebase.firestore()
+      .collection("orders")
+      .doc(orderId)
+      .set(orderData);
+
+    orders.push(orderData);
+    save();
+    closeModal();
+    renderOrders();
+    toast("Order submitted");
+
+  } catch (error) {
+    console.error("Order error:", error);
+    toast("Order failed. Please try again");
+  }
+}
   function renderAdminOrders() { const pending = orders.filter(o => o.status === "Pending Verification"); document.getElementById("ao").innerHTML = pending.length ? pending.map(o => `<div class="card"><h3>${esc(o.product)}</h3><p>${esc(o.id)}</p><p>👤 ${esc(o.customerName || getCustomerName(o.email))}</p><p>📧 ${esc(o.email)}</p><p>📅 ${formatDateTime(o.created)}</p><p>WhatsApp: ${esc(o.whatsapp)}</p><p>LKR ${o.price}</p><p>Status: ${esc(o.status)}</p><img class="receiptImage" src="${o.receipt}"><input id="key${o.id}" placeholder="Enter Gaming Key"><button onclick="approve('${o.id}')">APPROVE & ASSIGN</button><button onclick="reject('${o.id}')">REJECT</button><button onclick="adminTab('admin-chat');openAdminChat('${esc(o.email)}')">💬 CHAT THIS CUSTOMER</button></div>`).join("") : "<p style='font-size:12px;opacity:.7;'>No pending orders - All sent to History ✅</p>"; }
   function renderHistory() { const done = [...orders].filter(o => o.status === "Delivered" || o.status === "Rejected").sort((a,b)=> (b.deliveredAt||b.created) - (a.deliveredAt||a.created)); document.getElementById("ah").innerHTML = done.length ? done.map(o => `<div class="card history-card"><h3>✅ ${esc(o.product)}</h3><div class="history-meta"><p>👤 <b>Customer:</b> ${esc(o.customerName || getCustomerName(o.email))}</p><p>📧 <b>Email:</b> ${esc(o.email)}</p><p>📅 <b>Order Date:</b> ${formatDateTime(o.created)}</p><p>🕒 <b>Key Sent:</b> ${o.deliveredAt ? formatDateTime(o.deliveredAt) : "-"}</p><p>🧾 <b>Order ID:</b> ${esc(o.id)}</p><p>💰 <b>Price:</b> LKR ${o.price}</p><p>📦 <b>Status:</b> ${esc(o.status)}</p></div>${o.key ? `<div class="history-key">🔑 <b>Sent Key:</b> ${esc(o.key)}</div>` : ""}<button onclick="adminTab('admin-chat');openAdminChat('${esc(o.email)}')">💬 CHAT - ${esc(o.customerName || getCustomerName(o.email))}</button></div>`).join("") : "<p style='font-size:12px;opacity:.7;'>History එක හිස් - තාම Key එකක් යවලා නෑ</p>"; }
   function approve(id) { const o = orders.find(x => x.id === id); if (!o) return; const k = document.getElementById("key" + id).value.trim(); if (!k) { toast("Enter Gaming Key"); return; } o.key = k; o.status = "Delivered"; o.deliveredAt = Date.now(); save(); renderAdmin(); renderAdminOrders(); renderHistory(); renderOrders(); toast("Gaming Key assigned - Moved to History ✅"); adminTab("admin-history"); }
