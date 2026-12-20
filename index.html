@@ -709,8 +709,78 @@ async function submitOrder() {
 }
   function renderAdminOrders() { const pending = orders.filter(o => o.status === "Pending Verification"); document.getElementById("ao").innerHTML = pending.length ? pending.map(o => `<div class="card"><h3>${esc(o.product)}</h3><p>${esc(o.id)}</p><p>👤 ${esc(o.customerName || getCustomerName(o.email))}</p><p>📧 ${esc(o.email)}</p><p>📅 ${formatDateTime(o.created)}</p><p>WhatsApp: ${esc(o.whatsapp)}</p><p>LKR ${o.price}</p><p>Status: ${esc(o.status)}</p><img class="receiptImage" src="${o.receipt}"><input id="key${o.id}" placeholder="Enter Gaming Key"><button onclick="approve('${o.id}')">APPROVE & ASSIGN</button><button onclick="reject('${o.id}')">REJECT</button><button onclick="adminTab('admin-chat');openAdminChat('${esc(o.email)}')">💬 CHAT THIS CUSTOMER</button></div>`).join("") : "<p style='font-size:12px;opacity:.7;'>No pending orders - All sent to History ✅</p>"; }
   function renderHistory() { const done = [...orders].filter(o => o.status === "Delivered" || o.status === "Rejected").sort((a,b)=> (b.deliveredAt||b.created) - (a.deliveredAt||a.created)); document.getElementById("ah").innerHTML = done.length ? done.map(o => `<div class="card history-card"><h3>✅ ${esc(o.product)}</h3><div class="history-meta"><p>👤 <b>Customer:</b> ${esc(o.customerName || getCustomerName(o.email))}</p><p>📧 <b>Email:</b> ${esc(o.email)}</p><p>📅 <b>Order Date:</b> ${formatDateTime(o.created)}</p><p>🕒 <b>Key Sent:</b> ${o.deliveredAt ? formatDateTime(o.deliveredAt) : "-"}</p><p>🧾 <b>Order ID:</b> ${esc(o.id)}</p><p>💰 <b>Price:</b> LKR ${o.price}</p><p>📦 <b>Status:</b> ${esc(o.status)}</p></div>${o.key ? `<div class="history-key">🔑 <b>Sent Key:</b> ${esc(o.key)}</div>` : ""}<button onclick="adminTab('admin-chat');openAdminChat('${esc(o.email)}')">💬 CHAT - ${esc(o.customerName || getCustomerName(o.email))}</button></div>`).join("") : "<p style='font-size:12px;opacity:.7;'>History එක හිස් - තාම Key එකක් යවලා නෑ</p>"; }
-  function approve(id) { const o = orders.find(x => x.id === id); if (!o) return; const k = document.getElementById("key" + id).value.trim(); if (!k) { toast("Enter Gaming Key"); return; } o.key = k; o.status = "Delivered"; o.deliveredAt = Date.now(); save(); renderAdmin(); renderAdminOrders(); renderHistory(); renderOrders(); toast("Gaming Key assigned - Moved to History ✅"); adminTab("admin-history"); }
-  function reject(id) { const o = orders.find(x => x.id === id); if (!o) return; o.status = "Rejected"; o.deliveredAt = Date.now(); save(); renderAdmin(); renderAdminOrders(); renderHistory(); renderOrders(); }
+  
+async function approve(id) {
+  const o = orders.find(x => x.id === id);
+  if (!o) return;
+
+  const keyInput = document.getElementById("key" + id);
+  const k = keyInput ? keyInput.value.trim() : "";
+
+  if (!k) {
+    toast("Enter Gaming Key");
+    return;
+  }
+
+  try {
+    await firebase.firestore()
+      .collection("orders")
+      .doc(id)
+      .update({
+        key: k,
+        status: "Delivered",
+        deliveredAt: Date.now()
+      });
+
+    o.key = k;
+    o.status = "Delivered";
+    o.deliveredAt = Date.now();
+
+    save();
+    renderAdmin();
+    renderAdminOrders();
+    renderHistory();
+    renderOrders();
+
+    toast("Gaming Key assigned - Moved to History ✅");
+    adminTab("admin-history");
+
+  } catch (error) {
+    console.error("Approve error:", error);
+    toast("Order update failed: " + error.message);
+  }
+}
+
+async function reject(id) {
+  const o = orders.find(x => x.id === id);
+  if (!o) return;
+
+  try {
+    await firebase.firestore()
+      .collection("orders")
+      .doc(id)
+      .update({
+        status: "Rejected",
+        deliveredAt: Date.now()
+      });
+
+    o.status = "Rejected";
+    o.deliveredAt = Date.now();
+
+    save();
+    renderAdmin();
+    renderAdminOrders();
+    renderHistory();
+    renderOrders();
+
+    toast("Order Rejected");
+
+  } catch (error) {
+    console.error("Reject error:", error);
+    toast("Order update failed: " + error.message);
+  }
+}
+
   function renderOrders() { if (!session) return; const list = orders.filter(x => x.email === session.email); document.getElementById("myorders").innerHTML = list.map(o => { const rem = Math.max(0, 900 - Math.floor((Date.now() - o.created) / 1000)); return `<div class="card"><h3>${esc(o.product)}</h3><p>Order: ${esc(o.id)}</p><p>LKR ${o.price}</p><p>Status: ${esc(o.status)}</p>${o.status === "Pending Verification" ? `<p>Estimated time: ${Math.floor(rem / 60)}m ${rem % 60}s</p>` : ""}${o.status === "Delivered" ? `<p>GAMING KEY: <strong>${esc(o.key)}</strong></p><button onclick="copyKey('${o.id}')">COPY KEY</button>` : ""}</div>`; }).join(""); }
   function copyKey(id) { const o = orders.find(x => x.id === id); if (!o) return; navigator.clipboard.writeText(o.key).then(() => toast("Copied")).catch(() => toast("Copy unavailable")); }
   function saveBank() { bank = { name: document.getElementById("bn").value, accountName: document.getElementById("ba").value, accountNumber: document.getElementById("bnum").value, branch: document.getElementById("bb").value, instructions: document.getElementById("bi").value }; save(); renderBank(); renderAdmin(); toast("Bank saved"); }
