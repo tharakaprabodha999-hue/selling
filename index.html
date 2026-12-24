@@ -881,6 +881,10 @@ async function reject(id) {
     if (!firebaseUser) {
       stopCustomerPresenceTimer();
       stopOnlineCount(); 
+       if (ordersUnsubscribe) {
+  ordersUnsubscribe();
+  ordersUnsubscribe = null;
+}
        if (productsUnsubscribe) {
     productsUnsubscribe();
     productsUnsubscribe = null;  
