@@ -895,6 +895,7 @@ async function reject(id) {
     const isAdmin = firebaseUser.uid === ADMIN_UID;
     session = { uid: firebaseUser.uid, email: firebaseUser.email, role: isAdmin ? "admin" : "customer" };
      loadProductsFromFirebase();
+     loadOrdersFromFirebase();
     if (isAdmin) {
       showAdmin();
       startOnlineCount();
