@@ -722,7 +722,7 @@ async function submitOrder() {
       uid: authUser.uid,
       email: authUser.email,
       customerName: customer()?.name || "",
-      product: selected.name + " - " + selectedPlan.label + " x" + (selectedPlan.qty || 1),
+      product: selected.name + " - " + selectedPlan.label + " x" + (selected.qty || 1),
       productId: String(selected.id),
       price: Number(selected.totalPrice),
       whatsapp: wa,
