@@ -290,6 +290,10 @@
   <input id="wa" placeholder="WhatsApp number"><input id="rec" type="file" accept="image/*">
   <button class="main" onclick="submitOrder()">SUBMIT ORDER</button><button onclick="closeModal()">CANCEL</button>
 </div></div>
+   <div id="receiptZoom" onclick="closeReceiptZoom()">
+  <button type="button" onclick="event.stopPropagation();closeReceiptZoom()">✕</button>
+  <img id="receiptZoomImg" src="" alt="Receipt" onclick="event.stopPropagation()">
+</div>
 <div id="toast"></div>
 
 <script>
