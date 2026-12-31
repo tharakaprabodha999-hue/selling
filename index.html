@@ -1037,6 +1037,8 @@ function listenToChat(uid, email) {
 
   box.scrollTop = box.scrollHeight;
 }
+
+async function sendCustomerChat() {
   if (!session || session.role !== "customer") return;
 
   const inp = document.getElementById("customerChatInput");
@@ -1063,11 +1065,24 @@ function listenToChat(uid, email) {
     toast("Message failed. Try again");
   }
 }
-    ["shop", "buy", "banktab", "chattab", "profile"].forEach(x => { document.getElementById(x).hidden = x !== id; });
-    const sl = document.getElementById("slideshow");
-    if (sl) sl.style.display = (id === "profile" || id === "chattab") ? "none" : "block";
-    if (id === "shop") renderShop(); if (id === "buy") renderOrders(); if (id === "banktab") renderBank(); if (id === "profile") loadProfile(); if (id === "chattab") renderCustomerChat();
+
+function tab(id) {
+  ["shop", "buy", "banktab", "chattab", "profile"].forEach(x => {
+    document.getElementById(x).hidden = x !== id;
+  });
+
+  const sl = document.getElementById("slideshow");
+
+  if (sl) {
+    sl.style.display = (id === "profile" || id === "chattab") ? "none" : "block";
   }
+
+  if (id === "shop") renderShop();
+  if (id === "buy") renderOrders();
+  if (id === "banktab") renderBank();
+  if (id === "profile") loadProfile();
+  if (id === "chattab") renderCustomerChat();
+}
   renderTempPlans();
   // Firebase is the source of truth for signed-in sessions; no browser-stored admin password/session.
   hidePages();
