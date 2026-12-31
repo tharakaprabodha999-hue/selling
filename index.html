@@ -340,6 +340,7 @@
   users.forEach(u => { if (u && Object.prototype.hasOwnProperty.call(u, "password")) delete u.password; });
   let products = []; let productsUnsubscribe = null;
   let ordersUnsubscribe = null;
+  let chatUnsubscribe = null;
   let orders = JSON.parse(localStorage.getItem("om_orders") || "[]");
   let bank = JSON.parse(localStorage.getItem("om_bank") || "{}");
   let chats = JSON.parse(localStorage.getItem("om_chats") || "{}");
@@ -915,6 +916,36 @@ async function reject(id) {
       else toast("Password update failed. Try again.");
     }
   }
+  let chatCurrentUid = null;
+
+function listenToChat(uid, email) {
+  if (chatUnsubscribe) {
+    chatUnsubscribe();
+    chatUnsubscribe = null;
+  }
+
+  chatCurrentUid = uid;
+
+  const ref = db.collection("chats")
+    .doc(uid)
+    .collection("messages");
+
+  chatUnsubscribe = ref.orderBy("time", "asc").onSnapshot(
+    snapshot => {
+      chats[email] = snapshot.docs.map(doc => doc.data());
+
+      if (session?.role === "admin") {
+        renderAdminChatBox();
+      } else if (session?.role === "customer") {
+        renderCustomerChat();
+      }
+    },
+    error => {
+      console.error("Chat Firebase Error:", error);
+      toast("Chat load failed: " + error.message);
+    }
+  );
+}
   function chatListEmails() { const emails = [...new Set([...users.map(u=>u.email), ...orders.map(o=>o.email), ...Object.keys(chats)])]; return emails; }
   function renderAdminChatList() { const list = chatListEmails(); document.getElementById("adminChatList").innerHTML = list.length ? list.map(email => { const u = users.find(x=>x.email===email); const msgs = chats[email]||[]; const last = msgs[msgs.length-1]; return `<div class="chat-list-item" onclick="openAdminChat('${esc(email)}')"><div class="chat-avatar">${u?.photo ? `<img src="${u.photo}">` : esc((u?.name||email).charAt(0).toUpperCase())}</div><div style="flex:1;"><b>${esc(u?.name||"Customer")}</b><span>📧 ${esc(email)}</span><span>Orders: ${orders.filter(o=>o.email===email).length}</span><span>${last ? esc(last.text) : "No messages yet - Tap to chat"}</span></div><span>💬</span></div>`; }).join("") : "<p style='font-size:12px;opacity:.7;'>No customers yet</p>"; document.getElementById("adminChatWindow").hidden = true; document.getElementById("adminChatList").hidden = false; }
   function openAdminChat(email) { activeChatEmail = email; const u = users.find(x=>x.email===email); document.getElementById("adminChatList").hidden = true; const w = document.getElementById("adminChatWindow"); w.hidden = false; document.getElementById("adminChatName").textContent = "💬 " + (u?.name||"Customer"); document.getElementById("adminChatEmail").textContent = "📧 " + email + " • 👤 " + (u?.name||"Customer"); renderAdminChatBox(); }
