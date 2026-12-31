@@ -946,6 +946,15 @@ function listenToChat(uid, email) {
     }
   );
 }
+  function getChatUid(email) {
+  const u = users.find(x => x.email === email && x.uid);
+
+  if (u?.uid) return u.uid;
+
+  const o = orders.find(x => x.email === email && x.uid);
+
+  return o?.uid || null;
+}
   function chatListEmails() { const emails = [...new Set([...users.map(u=>u.email), ...orders.map(o=>o.email), ...Object.keys(chats)])]; return emails; }
   function renderAdminChatList() { const list = chatListEmails(); document.getElementById("adminChatList").innerHTML = list.length ? list.map(email => { const u = users.find(x=>x.email===email); const msgs = chats[email]||[]; const last = msgs[msgs.length-1]; return `<div class="chat-list-item" onclick="openAdminChat('${esc(email)}')"><div class="chat-avatar">${u?.photo ? `<img src="${u.photo}">` : esc((u?.name||email).charAt(0).toUpperCase())}</div><div style="flex:1;"><b>${esc(u?.name||"Customer")}</b><span>📧 ${esc(email)}</span><span>Orders: ${orders.filter(o=>o.email===email).length}</span><span>${last ? esc(last.text) : "No messages yet - Tap to chat"}</span></div><span>💬</span></div>`; }).join("") : "<p style='font-size:12px;opacity:.7;'>No customers yet</p>"; document.getElementById("adminChatWindow").hidden = true; document.getElementById("adminChatList").hidden = false; }
   function openAdminChat(email) { activeChatEmail = email; const u = users.find(x=>x.email===email); document.getElementById("adminChatList").hidden = true; const w = document.getElementById("adminChatWindow"); w.hidden = false; document.getElementById("adminChatName").textContent = "💬 " + (u?.name||"Customer"); document.getElementById("adminChatEmail").textContent = "📧 " + email + " • 👤 " + (u?.name||"Customer"); renderAdminChatBox(); }
