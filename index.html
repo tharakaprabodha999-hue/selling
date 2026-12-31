@@ -1065,6 +1065,13 @@ function listenToChat(uid, email) {
     productsUnsubscribe();
     productsUnsubscribe = null;  
     }
+      if (chatUnsubscribe) {
+  chatUnsubscribe();
+  chatUnsubscribe = null;
+}
+
+chatCurrentUid = null;
+activeChatEmail = null;
       session = null;
       hidePages();
       document.getElementById("auth").hidden = false;
@@ -1091,6 +1098,7 @@ function listenToChat(uid, email) {
       }
       save();
       showCustomer();
+      listenToChat(session.uid, session.email);
       startCustomerPresence(); 
     }
   });
