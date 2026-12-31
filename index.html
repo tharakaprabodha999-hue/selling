@@ -1016,8 +1016,33 @@ function listenToChat(uid, email) {
   }
 }
   function renderCustomerChat() { if (!session) return; const msgs = chats[session.email]||[]; const box = document.getElementById("customerChatBox"); if (!box) return; box.innerHTML = msgs.length ? msgs.map(m => `<div class="chat-msg ${m.from==="customer"?"me":"other"}">${esc(m.text)}<small>${m.from==="customer"?"You":"ADMIN OLIVER"} • ${formatTime(m.time)}</small></div>`).join("") : "<p style='font-size:12px;opacity:.7;text-align:center;'>Hi! Order එක ගැන ADMIN OLIVER ට මෙතනින් අහන්න 💬</p>"; box.scrollTop = box.scrollHeight; }
-  function sendCustomerChat() { if (!session) return; const inp = document.getElementById("customerChatInput"); const text = inp.value.trim(); if (!text) return; if (!chats[session.email]) chats[session.email]=[]; chats[session.email].push({from:"customer", text, time: Date.now()}); save(); inp.value=""; renderCustomerChat(); toast("Message sent 💬"); }
-  function tab(id) {
+  async function sendCustomerChat() {
+  if (!session || session.role !== "customer") return;
+
+  const inp = document.getElementById("customerChatInput");
+  const messageText = inp.value.trim();
+
+  if (!messageText) return;
+
+  try {
+    await db.collection("chats")
+      .doc(session.uid)
+      .collection("messages")
+      .add({
+        uid: session.uid,
+        from: "customer",
+        text: messageText,
+        time: Date.now()
+      });
+
+    inp.value = "";
+    toast("Message sent 💬");
+
+  } catch (error) {
+    console.error("Customer Chat Send Error:", error);
+    toast("Message failed. Try again");
+  }
+}
     ["shop", "buy", "banktab", "chattab", "profile"].forEach(x => { document.getElementById(x).hidden = x !== id; });
     const sl = document.getElementById("slideshow");
     if (sl) sl.style.display = (id === "profile" || id === "chattab") ? "none" : "block";
