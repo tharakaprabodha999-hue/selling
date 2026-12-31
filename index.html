@@ -1015,8 +1015,28 @@ function listenToChat(uid, email) {
     toast("Message failed. Try again");
   }
 }
-  function renderCustomerChat() { if (!session) return; const msgs = chats[session.email]||[]; const box = document.getElementById("customerChatBox"); if (!box) return; box.innerHTML = msgs.length ? msgs.map(m => `<div class="chat-msg ${m.from==="customer"?"me":"other"}">${esc(m.text)}<small>${m.from==="customer"?"You":"ADMIN OLIVER"} • ${formatTime(m.time)}</small></div>`).join("") : "<p style='font-size:12px;opacity:.7;text-align:center;'>Hi! Order එක ගැන ADMIN OLIVER ට මෙතනින් අහන්න 💬</p>"; box.scrollTop = box.scrollHeight; }
-  async function sendCustomerChat() {
+  function renderCustomerChat() {
+  if (!session) return;
+
+  const msgs = chats[session.email] || [];
+  const box = document.getElementById("customerChatBox");
+
+  if (!box) return;
+
+  box.innerHTML = msgs.length
+    ? msgs.map(m => `
+        <div class="chat-msg ${m.from === "customer" ? "me" : "other"}">
+          ${esc(m.text)}
+          <small>
+            ${m.from === "customer" ? "You" : "ADMIN OLIVER"}
+            • ${formatTime(m.time)}
+          </small>
+        </div>
+      `).join("")
+    : "<p style='font-size:12px;opacity:.7;text-align:center;'>Hi! Order එක ගැන ADMIN OLIVER ට මෙතනින් අහන්න 💬</p>";
+
+  box.scrollTop = box.scrollHeight;
+}
   if (!session || session.role !== "customer") return;
 
   const inp = document.getElementById("customerChatInput");
