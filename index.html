@@ -982,6 +982,21 @@ function listenToChat(uid, email) {
 
   listenToChat(uid, email);
 }
+  function backToChatList() {
+  activeChatEmail = null;
+
+  if (chatUnsubscribe) {
+    chatUnsubscribe();
+    chatUnsubscribe = null;
+  }
+
+  chatCurrentUid = null;
+
+  document.getElementById("adminChatWindow").hidden = true;
+  document.getElementById("adminChatList").hidden = false;
+
+  renderAdminChatList();
+}
   function renderAdminChatBox() { if (!activeChatEmail) return; const msgs = chats[activeChatEmail]||[]; const box = document.getElementById("adminChatBox"); box.innerHTML = msgs.length ? msgs.map(m => `<div class="chat-msg ${m.from==="admin"?"me":"other"}">${esc(m.text)}<small>${m.from==="admin"?"ADMIN OLIVER":""+esc(getCustomerName(activeChatEmail))} • ${formatTime(m.time)}</small></div>`).join("") : "<p style='font-size:12px;opacity:.7;text-align:center;'>No messages yet</p>"; box.scrollTop = box.scrollHeight; }
   async function sendAdminChat() {
   if (!activeChatEmail || session?.role !== "admin") return;
