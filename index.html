@@ -915,6 +915,30 @@ async function reject(id) {
     toast("Bank save failed");
   }
 }
+   async function loadBankFromFirebase() {
+  try {
+    const doc = await db.collection("bank").doc("main").get();
+
+    if (doc.exists) {
+      bank = doc.data();
+    } else {
+      bank = {};
+    }
+
+    renderBank();
+
+    if (session?.role === "admin") {
+      document.getElementById("bn").value = bank.name || "";
+      document.getElementById("ba").value = bank.accountName || "";
+      document.getElementById("bnum").value = bank.accountNumber || "";
+      document.getElementById("bb").value = bank.branch || "";
+      document.getElementById("bi").value = bank.instructions || "";
+    }
+  } catch (error) {
+    console.error("Bank Load Error:", error);
+    toast("Bank details loading failed");
+  }
+}
   function bankHTML() { return `<div class="card"><h3>${esc(bank.name || "Bank not configured")}</h3><p>${esc(bank.accountName || "")}</p><p>${esc(bank.accountNumber || "")}</p><p>${esc(bank.branch || "")}</p><p>${esc(bank.instructions || "")}</p></div>`; }
   function renderBank() { document.getElementById("cb").innerHTML = bankHTML(); }
   function loadProfile() {
