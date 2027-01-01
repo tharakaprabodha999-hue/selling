@@ -900,13 +900,118 @@ async function reject(id) {
     else { const firstLetter = (u.name || "U").charAt(0).toUpperCase(); wrap.innerHTML = `<div class="profile-avatar-wrap" onclick="document.getElementById('profilePhoto').click()"><div class="profile-avatar-placeholder">${firstLetter}</div></div>`; }
     document.getElementById("profileInfo").innerHTML = `<p><b>${esc(u.name || "")}</b></p><p>${esc(u.email)}</p>`;
   }
-  async function autoSaveProfilePhoto() {
-    const u = customer(); if (!u) return;
-    const f = document.getElementById("profilePhoto").files[0]; if (!f) return;
-    if (f.size > 1000000) { toast("Image limit 1MB"); return; }
-    u.photo = await read(f); save(); loadProfile(); toast("Profile photo updated 📷");
+ 
+async function compressProfilePhoto(file) {
+  const image = new Image();
+  const url = URL.createObjectURL(file);
+
+  try {
+    await new Promise((resolve, reject) => {
+      image.onload = resolve;
+      image.onerror = reject;
+      image.src = url;
+    });
+
+    const canvas = document.createElement("canvas");
+    const maxSize = 800;
+    const scale = Math.min(1, maxSize / Math.max(image.width, image.height));
+
+    canvas.width = Math.round(image.width * scale);
+    canvas.height = Math.round(image.height * scale);
+
+    const ctx = canvas.getContext("2d");
+    ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+
+    let quality = 0.75;
+    let result = "";
+
+    do {
+      result = canvas.toDataURL("image/jpeg", quality);
+      quality -= 0.10;
+    } while (result.length > 450000 && quality >= 0.35);
+
+    if (result.length > 500000) {
+      throw new Error("Image is too large after compression");
+    }
+
+    return result;
+  } finally {
+    URL.revokeObjectURL(url);
   }
-  async function saveProfile() { const u = customer(); if (!u) return; u.name = document.getElementById("profileName").value; const f = document.getElementById("profilePhoto").files[0]; if (f) { if (f.size > 1000000) { toast("Image limit 1MB"); return; } u.photo = await read(f); } save(); loadProfile(); toast("Profile saved"); }
+}
+
+async function autoSaveProfilePhoto() {
+  const u = customer();
+  if (!u) return;
+
+  const f = document.getElementById("profilePhoto").files[0];
+  if (!f) return;
+
+  if (f.size > 500000) {
+    toast("Image limit 500KB");
+    return;
+  }
+
+  try {
+    u.photo = await compressProfilePhoto(f);
+
+    await db.collection("users").doc(u.uid).set({
+      uid: u.uid,
+      name: u.name || "",
+      email: u.email,
+      photo: u.photo
+    });
+
+    save();
+    loadProfile();
+    toast("Profile photo updated 📷");
+  } catch (error) {
+    console.error("Profile Photo Error:", error);
+    toast("Profile photo save failed");
+  }
+}
+
+async function saveProfile() {
+  const u = customer();
+  if (!u) return;
+
+  const f = document.getElementById("profilePhoto").files[0];
+
+  if (f && f.size > 500000) {
+    toast("Image limit 500KB");
+    return;
+  }
+
+  try {
+    const newName = document.getElementById("profileName").value.trim();
+
+    if (!newName) {
+      toast("Enter your name");
+      return;
+    }
+
+    u.name = newName;
+
+    if (f) {
+      u.photo = await compressProfilePhoto(f);
+    }
+
+    await db.collection("users").doc(u.uid).set({
+      uid: u.uid,
+      name: u.name,
+      email: u.email,
+      photo: u.photo || ""
+    });
+
+    save();
+    loadProfile();
+    toast("Profile saved");
+  } catch (error) {
+    console.error("Profile Save Error:", error);
+    toast("Profile save failed");
+  }
+}
+
   async function changePassword() {
     const p = document.getElementById("newPassword").value;
     if (p.length < 6) { toast("Minimum 6 characters"); return; }
