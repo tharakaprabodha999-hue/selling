@@ -1291,6 +1291,7 @@ activeChatEmail = null;
     }
     const isAdmin = firebaseUser.uid === ADMIN_UID;
     session = { uid: firebaseUser.uid, email: firebaseUser.email, role: isAdmin ? "admin" : "customer" };
+     await loadBankFromFirebase();
      loadProductsFromFirebase();
      loadOrdersFromFirebase();
    if (isAdmin) {
