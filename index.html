@@ -1139,24 +1139,74 @@ activeChatEmail = null;
     session = { uid: firebaseUser.uid, email: firebaseUser.email, role: isAdmin ? "admin" : "customer" };
      loadProductsFromFirebase();
      loadOrdersFromFirebase();
-    if (isAdmin) {
-      showAdmin();
-      startOnlineCount();
+   if (isAdmin) {
+  showAdmin();
+  startOnlineCount();
+} else {
+  const userRef = db.collection("users").doc(firebaseUser.uid);
+  let profile = null;
+
+  try {
+    const userDoc = await userRef.get();
+
+    if (userDoc.exists) {
+      profile = userDoc.data();
     } else {
-      let profile = users.find(x => x.uid === firebaseUser.uid || x.email === firebaseUser.email);
-      if (!profile) {
-        profile = { uid: firebaseUser.uid, name: firebaseUser.displayName || (firebaseUser.email || "Customer").split("@")[0], email: firebaseUser.email, photo: firebaseUser.photoURL || "" };
-        users.push(profile);
-      } else {
-        profile.uid = firebaseUser.uid;
-        profile.email = firebaseUser.email;
-        if (!profile.name) profile.name = firebaseUser.displayName || "Customer";
-      }
-      save();
-      showCustomer();
-      listenToChat(session.uid, session.email);
-      startCustomerPresence(); 
+      profile = users.find(
+        x => x.uid === firebaseUser.uid || x.email === firebaseUser.email
+      ) || {
+        uid: firebaseUser.uid,
+        name: firebaseUser.displayName ||
+          (firebaseUser.email || "Customer").split("@")[0],
+        email: firebaseUser.email,
+        photo: firebaseUser.photoURL || ""
+      };
     }
+
+    profile.uid = firebaseUser.uid;
+    profile.email = firebaseUser.email;
+    if (!profile.name) {
+      profile.name = firebaseUser.displayName || "Customer";
+    }
+    if (typeof profile.photo !== "string") {
+      profile.photo = firebaseUser.photoURL || "";
+    }
+
+    await userRef.set({
+      uid: profile.uid,
+      name: profile.name,
+      email: profile.email,
+      photo: profile.photo
+    });
+
+  } catch (error) {
+    console.error("User Profile Firestore Error:", error);
+
+    profile = users.find(
+      x => x.uid === firebaseUser.uid || x.email === firebaseUser.email
+    ) || {
+      uid: firebaseUser.uid,
+      name: firebaseUser.displayName || "Customer",
+      email: firebaseUser.email,
+      photo: firebaseUser.photoURL || ""
+    };
+  }
+
+  const index = users.findIndex(
+    x => x.uid === firebaseUser.uid || x.email === firebaseUser.email
+  );
+
+  if (index >= 0) {
+    users[index] = profile;
+  } else {
+    users.push(profile);
+  }
+
+  save();
+  showCustomer();
+  listenToChat(session.uid, session.email);
+  startCustomerPresence();
+}
   });
   setInterval(() => { if (session?.role === "customer" && !document.getElementById("buy").hidden) renderOrders(); if (session?.role === "customer" && !document.getElementById("chattab").hidden) renderCustomerChat(); if (session?.role === "admin" && activeChatEmail) renderAdminChatBox(); }, 2000);
   document.getElementById("adminChatInput")?.addEventListener("keydown", e => { if (e.key === "Enter") sendAdminChat(); });
