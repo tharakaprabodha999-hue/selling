@@ -559,6 +559,12 @@ function closeReceiptZoom() {
     try {
       const result = await auth.createUserWithEmailAndPassword(email, pass);
       await result.user.updateProfile({ displayName: name });
+      await db.collection("users").doc(result.user.uid).set({
+  uid: result.user.uid,
+  name: name,
+  email: result.user.email,
+  photo: result.user.photoURL || ""
+});
       const existing = users.find(x => x.uid === result.user.uid || x.email === email);
       if (existing) { existing.uid = result.user.uid; existing.name = name; }
       else users.push({ uid: result.user.uid, name, email, photo: "" });
