@@ -915,14 +915,28 @@ async function reject(id) {
     toast("Bank save failed");
   }
 }
-   async function loadBankFromFirebase() {
+  async function loadBankFromFirebase() {
   try {
     const doc = await db.collection("bank").doc("main").get();
 
     if (doc.exists) {
       bank = doc.data();
     } else {
-      bank = {};
+      const hasOldBankData = Object.values(bank || {}).some(
+        value => String(value || "").trim() !== ""
+      );
+
+      if (session?.role === "admin" && hasOldBankData) {
+        await db.collection("bank").doc("main").set({
+          name: bank.name || "",
+          accountName: bank.accountName || "",
+          accountNumber: bank.accountNumber || "",
+          branch: bank.branch || "",
+          instructions: bank.instructions || ""
+        });
+      } else if (!hasOldBankData) {
+        bank = {};
+      }
     }
 
     renderBank();
@@ -934,8 +948,10 @@ async function reject(id) {
       document.getElementById("bb").value = bank.branch || "";
       document.getElementById("bi").value = bank.instructions || "";
     }
+
   } catch (error) {
     console.error("Bank Load Error:", error);
+    renderBank();
     toast("Bank details loading failed");
   }
 }
